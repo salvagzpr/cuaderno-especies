@@ -1,5 +1,7 @@
 # Cuaderno de campo
 
+> Normas comunes de los proyectos personales: leer antes el CLAUDE.md de salvagzpr/ops (privado). Si hay conflicto, prevalecen las de este archivo.
+
 Nació como «Cuaderno de especies»; el repositorio, la dirección y las claves `cuaderno-*` conservan ese nombre para no romper enlaces. Lo más importante para el autor es la imagen. Todo se da de alta, se cambia y se borra desde la aplicación.
 
 ## Normas de obligado cumplimiento
