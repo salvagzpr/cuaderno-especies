@@ -6,9 +6,16 @@
 - 26/12/2026. Identificación por foto solo con iNaturalist. Pl@ntNet descartado por decisión del autor: su clave no caduca, pero no reconoce animales.
 - 26/12/2026. Renovación copiando el permiso, porque el acceso automático (OAuth) exige registrar una aplicación, e iNaturalist pide para ello antigüedad de la cuenta e identificaciones previas.
 - 26/12/2026. El autor conecta su cuenta real e indica que la identificación parece funcionar. Se le ofrece Pl@ntNet para no renovar permiso en plantas y lo descarta.
+- 26/12/2026. Pasa a ser un cuaderno de campo: geología, cielo y salidas. Se mantienen repositorio y dirección para no romper el enlace del móvil.
+- 26/12/2026. Rocas sin identificación por foto: no se encontró un servicio gratuito, fiable y conectable. En su lugar, clave guiada y mapa geológico del punto.
+- 26/12/2026. Fotos geológicas elegidas a mano entre las portadas de Wikipedia en varios idiomas. La búsqueda por etiqueta de Commons daba sobre todo edificios y paisajes.
+- 26/12/2026. Mapa del cielo propio en lugar de abrir Sky Map: funciona con las fichas, el repaso y el ordenador. Queda el enlace a Sky Map y a Stellarium Web.
+- 26/12/2026. Fotos propias en la hoja y no en Drive: evita pedir permiso sobre archivos de Drive. A cambio, el espacio es limitado (ver `salidas.md`).
+- 26/12/2026. Nota de Keep de constelaciones: 16 fichas. La nota cruzaba Águila y Cisne (Deneb es del Cisne; Altair, del Águila); corregido y señalado en las fichas.
 
 # Pendientes
 
+- Probar en el teléfono: cámara, ubicación, brújula y mapa del cielo.
 - A partir del 24/02/2027 (60 días de la cuenta, creada el 26/12/2026) y con 10 identificaciones útiles en los 30 días previos, requisitos tomados de un proyecto ajeno y por confirmar en iNaturalist: registrar la aplicación en `inaturalist.org/oauth/applications` y renovar con un solo botón.
-- Las curiosidades y claves de reconocimiento iniciales no se han contrastado una a una con una fuente.
+- Las curiosidades, las claves de reconocimiento y las localidades del catálogo no se han contrastado una a una con una fuente.
 - Fichas con dudas: filtro «Con observaciones» de la aplicación.

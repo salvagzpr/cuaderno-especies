@@ -1,0 +1,5 @@
+# Pruebas
+
+- Script: `node pruebas/prueba_script.js` (hoja simulada: ampliación de columnas, lectura, escritura, fotos y seguridad).
+- Página: `python3 pruebas/prueba.py copia.json carpeta_bibliotecas`. Necesita Playwright y Pillow. `copia.json` se guarda desde la aplicación y no se sube. La carpeta contiene `leaflet.min.js`, `leaflet.min.css`, `lite.umd.js` (exifr) y `astronomy.browser.min.js`.
+- `pruebas/simulador.py` imita iNaturalist, Wikipedia, Commons, IGME, BRGM, Macrostrat y la hoja. No comprueba que esos servicios sigan respondiendo igual.
