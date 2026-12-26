@@ -42,6 +42,28 @@ def CAMPO(pag,L,b):
     n.evaluate("document.querySelector('#cse').click();for(let i=0;i<60;i++)CIELO._.giro({type:'deviceorientationabsolute',absolute:true,alpha:0,beta:90,gamma:0})");az=n.evaluate("CIELO._.azal(CIELO._.ejes().f)");assert min(az[0],360-az[0])<1 and abs(az[1])<1,az
     n.evaluate("for(let i=0;i<90;i++)CIELO._.giro({type:'deviceorientationabsolute',absolute:true,alpha:270,beta:135,gamma:0})");az=n.evaluate("CIELO._.azal(CIELO._.ejes().f)");assert abs(az[0]-90)<2 and abs(az[1]-45)<2,az
     n.click('#dcl [data-x]')
+    # Cumbres: horizonte sobre un terreno inventado
+    n.click('#bcum')
+    try:n.wait_for_function("document.querySelector('#ui').innerText.includes('a la vista')",timeout=60000)
+    except Exception:n.screenshot(path='/tmp/mal.png');raise AssertionError(n.inner_text('#ui'))
+    V=n.evaluate("CUMBRES._.V().map(p=>[p.c,p.az,p.d,p.g,p.h])");v={x[0]:x for x in V};assert set(v)=={'Pico Sur','Pico <b>Este','Loma Norte'},v
+    assert abs(v['Pico Sur'][1]-180)<.05 and abs(v['Pico Sur'][2]-40000)<60 and abs(v['Pico Sur'][3]-3.24)<.1 and abs(v['Pico <b>Este'][1]-90)<.3 and min(v['Loma Norte'][1],360-v['Loma Norte'][1])<.05,v
+    assert abs(n.evaluate("CUMBRES._.H().S[1800]")-3.2)<.25 and abs(n.evaluate("CUMBRES._.suelo()")-100)<1
+    n.wait_for_timeout(500);n.screenshot(path='/tmp/cumbres.png');n.fill('#ub','Pico Sur');n.wait_for_timeout(200);assert '2500' in n.inner_text('#ui').replace('.','') and 'sur' in n.inner_text('#ui')
+    n.click('[data-uf]');n.wait_for_timeout(1200);assert BD['n-1']['g']=='f' and BD['n-1']['xy'].startswith('37.57')
+    # Sol: el Pico Sur (3,2 grados) no lo tapa; sale por el sudeste y se pone por el sudoeste en diciembre
+    a=n.evaluate("CUMBRES._.astros().map(a=>[a.b,a.sale&&a.sale[1],a.pone&&a.pone[1]])");assert a[0][0]=='Sun' and 45<a[0][1]<125 and 235<a[0][2]<315,a
+    # Al subir se destapa la cumbre oculta
+    n.evaluate("(()=>{const i=document.querySelector('#usu');i.value=100;i.dispatchEvent(new Event('input',{bubbles:true}))})()");n.wait_for_timeout(600);n.wait_for_function("document.querySelector('#ui').innerText.includes('a la vista')",timeout=60000);assert 'Oculto' in n.evaluate("CUMBRES._.V().map(p=>p.c)")
+    # Toque sobre el dibujo, imagen y anotación
+    n.evaluate("(()=>{const i=document.querySelector('#usu');i.value=0;i.dispatchEvent(new Event('input',{bubbles:true}))})()");n.wait_for_timeout(600);n.wait_for_function("CUMBRES._.V().length==3",timeout=60000)
+    n.evaluate("CUMBRES._.mira().az=180;CUMBRES._.mira().al=3;CUMBRES._.campo(60)");n.wait_for_timeout(300);B=n.locator('#uc').bounding_box();n.mouse.click(B['x']+B['width']/2,B['y']+B['height']*.62-3.24*B['width']/60);n.wait_for_timeout(200);assert 'Pico Sur' in n.inner_text('#ui'),n.inner_text('#ui')
+    with n.expect_download() as d:n.click('#uim')
+    assert d.value.suggested_filename=='horizonte.jpg';d.value.save_as('/tmp/horizonte.jpg');k=len(OB);n.click('#uan');n.wait_for_selector('#opf img');assert n.input_value('#oxy').startswith('37.93') and n.input_value('#ofi')=='n-1';n.click('[data-ogu]');n.wait_for_timeout(1800);assert len(OB)==k+1;n.click('#vf')
+    # Sensores y mirar desde la cima
+    n.click('#bcum');n.wait_for_function("CUMBRES._.V().length==3",timeout=60000);n.evaluate("document.querySelector('#use').click();setTimeout(()=>{for(let i=0;i<60;i++)CUMBRES._.giro({type:'deviceorientationabsolute',absolute:true,alpha:180,beta:90,gamma:0})},50)");n.wait_for_timeout(2100);assert 'arrastre' in n.inner_text('#upo'),(n.inner_text('#upo'),n.evaluate("[isSecureContext,typeof DeviceOrientationEvent,typeof (self.DeviceOrientationEvent||{}).requestPermission]"));B=n.locator('#uc').bounding_box();n.mouse.click(B['x']+B['width']/2,B['y']+B['height']*.62-6.24*B['width']/65);n.wait_for_timeout(200);assert 'Pico Sur' in n.inner_text('#ui'),n.inner_text('#ui')
+    n.click('[data-uv]');n.wait_for_timeout(300);n.wait_for_function("CUMBRES._.suelo()>2300&&document.querySelector('#ui').innerText.includes('a la vista')",timeout=60000);assert 'Oculto' in n.evaluate("CUMBRES._.V().map(p=>p.c)")
+    n.click('#dcu [data-x]')
     # Repaso de cielo y de geología
     for g in ('c','geo'):
         n.click('#brep');n.select_option('#qg',g);n.click('[data-ini]')
@@ -55,7 +77,7 @@ def CAMPO(pag,L,b):
 with P() as p:
     b=p.chromium.launch();ERR=[]
     def pag(w=1200,oscuro=False):
-        c=b.new_context(permissions=['geolocation'],geolocation=dict(latitude=37.93,longitude=-5.76,accuracy=8),timezone_id='Europe/Madrid',locale='es-ES',viewport=dict(width=w,height=800),color_scheme='dark' if oscuro else 'light');g=c.new_page();g.on('pageerror',lambda e:ERR.append(str(e)));g.route('**/*',h);return g
+        c=b.new_context(service_workers='block',permissions=['geolocation'],geolocation=dict(latitude=37.93,longitude=-5.76,accuracy=8),timezone_id='Europe/Madrid',locale='es-ES',viewport=dict(width=w,height=800),color_scheme='dark' if oscuro else 'light');g=c.new_page();g.on('pageerror',lambda e:ERR.append(str(e)));g.route('**/*',h);return g
     L='https://app.test/#enlace=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAb-1%2Fexec%7C'+'k'*30
     g=pag();g.goto('https://app.test/');g.wait_for_selector('#pega');assert g.locator('.fi').count()==0
     g.fill('#pega',L);g.wait_for_timeout(300);assert 'vacío' in g.inner_text('#rej')
