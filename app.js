@@ -133,9 +133,9 @@ async function pega(callado){let t;try{t=await navigator.clipboard.readText()}ca
 addEventListener('focus',async()=>{if(!$('#ren')||!$('#dn').open)return;try{if((await navigator.permissions.query({name:'clipboard-read'})).state=='granted')pega(true)}catch{}});
 function eligeFoto(){
   const h=new Date(caduca(permiso())).toLocaleString('es',{weekday:'long',hour:'2-digit',minute:'2-digit'});
-  abre($('#dn'),cab('Identificar foto')+`<div class="cu" id="idf"><label class="file">Hacer o elegir una foto<input type="file" id="ff" accept="image/*"></label><label class="chk"><input type="checkbox" id="fl">Usar mi ubicación actual para afinar (solo si la foto es de aquí)</label><div id="fv"></div><div id="ares" role="status"></div><p class="cr">La foto se envía a iNaturalist solo para identificarla; no se publica. Permiso válido hasta el ${esc(h)}.</p></div>`);
+  abre($('#dn'),cab('Identificar foto')+`<div class="cu" id="idf"><div class="dos" style="gap:10px"><label class="file">Hacer una foto<input type="file" id="fc" accept="image/*" capture="environment"></label><label class="file sec">Elegir de la galería<input type="file" id="ff" accept="image/*"></label></div><label class="chk"><input type="checkbox" id="fl">Usar mi ubicación actual para afinar (solo si la foto es de aquí)</label><div id="fv"></div><div id="ares" role="status"></div><p class="cr">La foto se envía a iNaturalist solo para identificarla; no se publica. Permiso válido hasta el ${esc(h)}.</p></div>`);
   $('#fl').checked=leer('cuaderno-lugar',false);$('#fl').onchange=e=>grabar('cuaderno-lugar',e.target.checked);
-  $('#ff').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)puntua(f)};
+  $('#fc').onchange=$('#ff').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)puntua(f)};
 }
 async function reduce(f){
   const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement('canvas');

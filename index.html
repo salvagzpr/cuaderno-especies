@@ -45,7 +45,7 @@ figcaption,.cr{font-size:13px;color:var(--mut);max-width:44ch}
 #qo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}#qo button{text-align:left;padding:10px 16px}#qo .sci{display:block;color:var(--mut)}#qo .ok{outline:3px solid light-dark(#1d7a45,#6fd79a)}#qo .no{outline:3px solid var(--mal)}
 .bar{height:6px;background:var(--sua);border-radius:9px;flex:1}.bar span{display:block;height:100%;background:var(--jac);border-radius:9px}
 #ares button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px}#ares img{width:56px;height:56px;object-fit:cover;border-radius:6px}
-.file{display:grid;place-items:center;text-align:center;min-height:56px;border-radius:8px;background:var(--jac);color:var(--jac2);font-weight:700;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.file:focus-within{outline:3px solid var(--jac);outline-offset:3px}.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;min-height:22px;height:22px;flex:none}#fv img{max-height:34vh;border-radius:8px;margin:auto}#ares small{display:block;color:var(--mut);font-size:15px}.enl{display:grid;place-items:center;min-height:48px;border-radius:8px;background:var(--jac);color:var(--jac2);font-weight:700;text-decoration:none}
+.file{display:grid;place-items:center;text-align:center;min-height:56px;border-radius:8px;background:var(--jac);color:var(--jac2);font-weight:700;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.file:focus-within{outline:3px solid var(--jac);outline-offset:3px}.file.sec{background:var(--sua);color:var(--ink);border:1px solid var(--lin)}.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;min-height:22px;height:22px;flex:none}#fv img{max-height:34vh;border-radius:8px;margin:auto}#ares small{display:block;color:var(--mut);font-size:15px}.enl{display:grid;place-items:center;min-height:48px;border-radius:8px;background:var(--jac);color:var(--jac2);font-weight:700;text-decoration:none}
 </style></head><body>
 <header><div>
 <div class="tit"><h1>Cuaderno de especies</h1><div class="acc"><button class="pri" id="brep">Repasar</button><button id="bide">Identificar foto</button><button id="bnue">Añadir especie</button></div></div>
@@ -56,6 +56,6 @@ figcaption,.cr{font-size:13px;color:var(--mut);max-width:44ch}
 <div class="fila"><button id="bqr" hidden>Mi enlace personal</button><button id="bexp">Guardar copia</button><button id="bimp">Cargar copia</button><input type="file" id="fimp" accept=".json" hidden></div></footer>
 <dialog id="dfi" aria-label="Ficha"></dialog><dialog id="dq" aria-label="Repaso"></dialog><dialog id="dn" aria-label="Añadir especie"></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="datos.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="datos.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body></html>
