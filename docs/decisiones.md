@@ -12,6 +12,7 @@
 - 26/12/2026. Mapa del cielo propio en lugar de abrir Sky Map: funciona con las fichas, el repaso y el ordenador. Queda el enlace a Sky Map y a Stellarium Web.
 - 26/12/2026. Fotos propias en la hoja y no en Drive: evita pedir permiso sobre archivos de Drive. A cambio, el espacio es limitado (ver `salidas.md`).
 - 26/12/2026. Nota de Keep de constelaciones: 16 fichas. La nota cruzaba Águila y Cisne (Deneb es del Cisne; Altair, del Águila); corregido y señalado en las fichas.
+- 26/12/2026. Petición de Salvador: con el dispositivo ya vinculado, el enlace personal no debe estar a la vista. Queda plegado al final, porque solo se usa para otro dispositivo.
 
 # Pendientes
 
