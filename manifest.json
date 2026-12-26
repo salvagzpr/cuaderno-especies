@@ -1,1 +1,1 @@
-{"name": "Cuaderno de especies", "short_name": "Especies", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1d4a32", "theme_color": "#1d4a32", "icons": [{"src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
+{"name": "Cuaderno de campo", "short_name": "Campo", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1d4a32", "theme_color": "#1d4a32", "icons": [{"src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}

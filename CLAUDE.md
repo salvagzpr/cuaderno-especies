@@ -1,19 +1,27 @@
-# Cuaderno de especies
+# Cuaderno de campo
 
-Repaso visual de especies que el autor va identificando. Lo más importante es la imagen. Las altas, cambios y bajas se hacen siempre desde la aplicación.
+Nació como «Cuaderno de especies»; el repositorio, la dirección y las claves `cuaderno-*` conservan ese nombre para no romper enlaces. Lo más importante para el autor es la imagen. Todo se da de alta, se cambia y se borra desde la aplicación.
 
 ## Normas de obligado cumplimiento
 
-- Repositorio público: nunca subir la clave, el enlace personal, copias `.json` del cuaderno ni textos de «Mi nota».
-- La hoja privada es el lugar único de las fichas. Nada en el Claude de la empresa.
+- Repositorio público: nunca subir la clave, el enlace personal, copias `.json`, observaciones, fotos propias ni textos de «Mi nota».
+- La hoja privada es el lugar único de los datos. Nada en el Claude de la empresa.
 - Todo debe funcionar gratis y sin IA.
-- Conservar los nombres de las columnas de la hoja y las claves `cuaderno-*` del navegador, o convertirlos.
-- Mostrar solo fotos con licencia Creative Commons y con su autoría.
-- Si cambia `script/Codigo.gs`, pegarlo en la hoja (Extensiones, Apps Script) y publicar una versión nueva sobre la misma implementación. Una implementación nueva cambia la dirección y rompe los enlaces.
-- Antes de publicar: `python3 pruebas/prueba.py copia.json` con una copia guardada desde la aplicación.
+- Conservar los nombres de pestañas y columnas de la hoja y las claves `cuaderno-*` del navegador, o convertirlos.
+- Fotos de terceros solo con licencia libre y con su autoría.
+- No presentar como segura una identificación: el mapa geológico describe la zona, no la muestra, y la clave solo compara con el catálogo.
+- Si cambia `script/Codigo.gs`: pegarlo en la hoja (Extensiones, Apps Script), ejecutar `preparar` si hay columnas nuevas y publicar una versión nueva sobre la misma implementación. Una implementación nueva cambia la dirección y rompe los enlaces.
+- Publicar primero el script y después la página.
+- Al cambiar un `.js`, subir el número `?v=` de todos en `index.html`.
+- Antes de publicar, pasar las pruebas de `docs/pruebas.md`.
 - Actualizar estos `.md` con cada cambio, sin esperar a que se pida.
 
 ## Índice
 
-- `docs/funcionamiento.md`: vistas, datos, script, seguridad y fuentes.
+- `docs/funcionamiento.md`: archivos, fichas, identificación, repaso, guardado y seguridad.
+- `docs/geologia.md`: catálogo, clave guiada y consulta de mapas.
+- `docs/cielo.md`: mapa estelar, datos, sensores y recorridos.
+- `docs/salidas.md`: observaciones, fotos propias, mapa y exportación a QGIS.
+- `docs/pruebas.md`: cómo probar.
 - `docs/decisiones.md`: historial, descartes y pendientes.
+- `LICENCIAS.md`: datos y bibliotecas de terceros.
