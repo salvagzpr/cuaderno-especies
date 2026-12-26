@@ -57,7 +57,7 @@ def CAMPO(pag,L,b):
     n.evaluate("(()=>{const i=document.querySelector('#usu');i.value=100;i.dispatchEvent(new Event('input',{bubbles:true}))})()");n.wait_for_timeout(600);n.wait_for_function("document.querySelector('#ui').innerText.includes('a la vista')",timeout=60000);assert 'Oculto' in n.evaluate("CUMBRES._.V().map(p=>p.c)")
     # Toque sobre el dibujo, imagen y anotación
     n.evaluate("(()=>{const i=document.querySelector('#usu');i.value=0;i.dispatchEvent(new Event('input',{bubbles:true}))})()");n.wait_for_timeout(600);n.wait_for_function("CUMBRES._.V().length==3",timeout=60000)
-    n.evaluate("CUMBRES._.mira().az=180;CUMBRES._.mira().al=3;CUMBRES._.campo(60)");n.wait_for_timeout(300);B=n.locator('#uc').bounding_box();n.mouse.click(B['x']+B['width']/2,B['y']+B['height']*.62-3.24*B['width']/60);n.wait_for_timeout(200);assert 'Pico Sur' in n.inner_text('#ui'),n.inner_text('#ui')
+    n.evaluate("CUMBRES._.mira().az=180;CUMBRES._.campo(60)");n.wait_for_timeout(300);B=n.locator('#uc').bounding_box();n.mouse.click(B['x']+B['width']/2,B['y']+B['height']*.62-3.24*B['width']/60);n.wait_for_timeout(200);assert 'Pico Sur' in n.inner_text('#ui'),n.inner_text('#ui')
     with n.expect_download() as d:n.click('#uim')
     assert d.value.suggested_filename=='horizonte.jpg';d.value.save_as('/tmp/horizonte.jpg');k=len(OB);n.click('#uan');n.wait_for_selector('#opf img');assert n.input_value('#oxy').startswith('37.93') and n.input_value('#ofi')=='n-1';n.click('[data-ogu]');n.wait_for_timeout(1800);assert len(OB)==k+1;n.click('#vf')
     # Sensores y mirar desde la cima
