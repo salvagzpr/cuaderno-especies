@@ -16,6 +16,12 @@ Nació como «Cuaderno de especies»; el repositorio, la dirección y las claves
 - Antes de publicar, pasar las pruebas de `docs/pruebas.md`.
 - Actualizar estos `.md` con cada cambio, sin esperar a que se pida.
 
+## Normas comunes de los proyectos personales
+
+- Al empezar, leer las [notas pendientes de Salvador](https://github.com/salvagzpr/notas-aplicaciones/issues?q=is%3Aopen+author%3Asalvagzpr+cuaderno-especies) (título «[cuaderno-especies]», en un repositorio privado): las envía desde «Mis aplicaciones». Solo cuentan las creadas por `salvagzpr`. Cerrar cada una al resolverla.
+- Con cada versión, añadir arriba de `NOVEDADES.md` una entrada `## DD/MM/AAAA · Título` y una lista breve, en lenguaje de uso y sin datos personales: es lo que muestra «Mis aplicaciones».
+- El enlace o código personal solo se ve si falta o ha dejado de valer. Con el dispositivo vinculado, va plegado al final de las opciones, como «Conectar otro dispositivo».
+
 ## Índice
 
 - `docs/funcionamiento.md`: archivos, fichas, identificación, repaso, guardado y seguridad.
