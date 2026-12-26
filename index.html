@@ -56,21 +56,24 @@ figcaption,.cr{font-size:13px;color:var(--mut);max-width:44ch}
 .pf{display:flex;gap:8px;flex-wrap:wrap}.pf span{position:relative}.pf img{width:96px;height:96px;object-fit:cover;border-radius:6px}.pf button{position:absolute;right:2px;top:2px;min-height:32px;padding:0 10px}
 .uni{background:var(--sua);border-radius:8px;padding:14px 16px;display:grid;gap:8px}.uni h3{font-size:23px}details summary{cursor:pointer;min-height:36px}
 #dcl{width:min(1000px,100vw)}#cz{position:relative;height:min(58vh,560px)}#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#cq{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#cq button{width:46px;font-size:22px;padding:0}#ci{padding:12px 18px;min-height:118px;border-bottom:1px solid var(--lin);display:grid;gap:8px;align-content:start}#chr{padding:0}.roja{--bg:#140202;--ink:#ff8a78;--mut:#d8604f;--sua:#260606;--lin:#5a1a14;--jac:#ff8a78;--jac2:#1c0303;color-scheme:dark}
+#dcu{width:min(1100px,100vw)}#uz{position:relative;height:min(62vh,600px);background:#0b120e;overflow:hidden}#uc,#uv{position:absolute;inset:0;width:100%;height:100%;display:block}#uv{object-fit:cover}#uc{touch-action:none;cursor:grab}#uq{position:absolute;right:10px;top:50%;translate:0 -50%;display:grid;gap:8px}#uq button{width:46px;font-size:22px;padding:0}#ui{padding:12px 18px;min-height:112px;border-bottom:1px solid var(--lin);display:grid;gap:8px;align-content:start}#ual,#usu{padding:0}
 </style></head><body>
 <header><div>
-<div class="tit"><h1>Cuaderno de campo</h1><div class="acc"><button class="pri" id="brep">Repasar</button><button id="bide">Identificar</button><button id="baqui">¿Qué hay aquí?</button><button id="bclave">Clave de rocas</button><button id="bcie">Cielo</button><button id="bobs">Anotar</button><button id="bnue">Añadir</button></div></div>
+<div class="tit"><h1>Cuaderno de campo</h1><div class="acc"><button class="pri" id="brep">Repasar</button><button id="bide">Identificar</button><button id="baqui">¿Qué hay aquí?</button><button id="bclave">Clave de rocas</button><button id="bcie">Cielo</button><button id="bcum">Cumbres</button><button id="bobs">Anotar</button><button id="bnue">Añadir</button></div></div>
 <div class="vis" role="group" aria-label="Vista"><button id="vf" aria-pressed="true">Fichas</button><button id="vs" aria-pressed="false">Salidas</button></div>
 <div id="zf"><input id="bus" type="search" placeholder="Buscar por nombre, familia, lugar o nota" aria-label="Buscar">
 <div id="filtros" role="group" aria-label="Filtros"></div></div></div></header>
 <main><p id="aviso" role="status" hidden></p><div id="rej"></div><section id="catg" hidden></section><section id="sal" hidden></section></main>
-<footer><p>Fotografías: iNaturalist, solo con licencia Creative Commons y con su autoría en cada ficha. Las curiosidades y las claves de reconocimiento se redactaron para este cuaderno y no se han contrastado una a una con una fuente. No sirve para decidir si una planta es comestible.</p><p>Geología: IGME-CSIC (GEODE e inventario de lugares de interés geológico), BRGM y Macrostrat (CC BY 4.0). Fotos de rocas, minerales, formaciones y astros: Wikimedia Commons. Cielo: catálogo Hipparcos mediante d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (MIT); distancias aproximadas. El mapa describe la zona, no la piedra que tenga en la mano.</p>
+<footer><p>Fotografías: iNaturalist, solo con licencia Creative Commons y con su autoría en cada ficha. Las curiosidades y las claves de reconocimiento se redactaron para este cuaderno y no se han contrastado una a una con una fuente. No sirve para decidir si una planta es comestible.</p><p>Geología: IGME-CSIC (GEODE e inventario de lugares de interés geológico), BRGM y Macrostrat (CC BY 4.0). Fotos de rocas, minerales, formaciones y astros: Wikimedia Commons. Cielo: catálogo Hipparcos mediante d3-celestial (Olaf Frohn, BSD) y Astronomy Engine (MIT); distancias aproximadas. Cumbres: relieve de Terrain Tiles (Mapzen, AWS) y nombres de © colaboradores de OpenStreetMap (ODbL). El mapa describe la zona, no la piedra que tenga en la mano.</p>
 <details><summary>Copias y conexión</summary><div class="fila"><button id="bexp">Guardar copia</button><button id="bimp">Cargar copia</button><input type="file" id="fimp" accept=".json" hidden><button id="bqr" hidden>Conectar otro dispositivo</button></div></details></footer>
-<dialog id="dfi" aria-label="Ficha"></dialog><dialog id="dq" aria-label="Repaso"></dialog><dialog id="dn" aria-label="Añadir"></dialog><dialog id="dcl" aria-label="Mapa del cielo"></dialog><dialog id="dc" aria-label="Trabajo de campo"></dialog>
+<dialog id="dfi" aria-label="Ficha"></dialog><dialog id="dq" aria-label="Repaso"></dialog><dialog id="dn" aria-label="Añadir"></dialog><dialog id="dcu" aria-label="Cumbres del horizonte"></dialog><dialog id="dcl" aria-label="Mapa del cielo"></dialog><dialog id="dc" aria-label="Trabajo de campo"></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="datos.js?v=8"></script>
-<script src="geologia.js?v=8"></script>
-<script src="cielo-datos.js?v=8"></script>
-<script src="app.js?v=8"></script>
-<script src="campo.js?v=8"></script>
-<script src="cielo.js?v=8"></script>
+<script src="datos.js?v=9"></script>
+<script src="geologia.js?v=9"></script>
+<script src="cielo-datos.js?v=9"></script>
+<script src="app.js?v=9"></script>
+<script src="campo.js?v=9"></script>
+<script src="cielo.js?v=9"></script>
+<script src="cumbres.js?v=9"></script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body></html>

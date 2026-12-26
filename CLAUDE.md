@@ -29,6 +29,7 @@ Nació como «Cuaderno de especies»; el repositorio, la dirección y las claves
 - `docs/funcionamiento.md`: archivos, fichas, identificación, repaso, guardado y seguridad.
 - `docs/geologia.md`: catálogo, clave guiada y consulta de mapas.
 - `docs/cielo.md`: mapa estelar, datos, sensores y recorridos.
+- `docs/cumbres.md`: horizonte con nombres, relieve, cámara y uso sin cobertura.
 - `docs/salidas.md`: observaciones, fotos propias, mapa y exportación a QGIS.
 - `docs/pruebas.md`: cómo probar.
 - `docs/decisiones.md`: historial, descartes y pendientes.

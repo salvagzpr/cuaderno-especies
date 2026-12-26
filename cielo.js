@@ -104,13 +104,17 @@ function mano(){
   c.onwheel=e=>{e.preventDefault();campo=Math.max(12,Math.min(120,campo*(e.deltaY>0?1.1:.9)));pide()};
 }
 let evento='';
-function giro(e){
-  if(!abierto||e.alpha==null)return;if(e.type=='deviceorientation'&&!e.absolute&&e.webkitCompassHeading==null)return;
+// Orientación del aparato en ejes este, norte, arriba: f hacia donde mira la cámara trasera, r derecha y u arriba de la pantalla. La comparte cumbres.js.
+function orienta(e,s){
+  if(e.alpha==null)return null;if(e.type=='deviceorientation'&&!e.absolute&&e.webkitCompassHeading==null)return null;
   const al=(e.webkitCompassHeading!=null?360-e.webkitCompassHeading:e.alpha)*R,b=e.beta*R,g=e.gamma*R,ca=Math.cos(al),sa=Math.sin(al),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
   const M=[[ca*cg-sa*sb*sg,-sa*cb,ca*sg+sa*sb*cg],[sa*cg+ca*sb*sg,ca*cb,sa*sg-ca*sb*cg],[-cb*sg,sb,cb*cg]],X=M.map(f=>f[0]),Y=M.map(f=>f[1]),Z=M.map(f=>-f[2]),o=(screen.orientation?.angle||0)*R,co=Math.cos(o),so=Math.sin(o);
   // Al girar la pantalla, «derecha» y «arriba» cambian respecto al aparato.
-  const nr=X.map((v,i)=>v*co-Y[i]*so),nu=X.map((v,i)=>v*so+Y[i]*co);
-  if(!suave)suave={f:Z,r:nr,u:nu};else{const k=.18,f=norma(suave.f.map((v,i)=>v+(Z[i]-v)*k)),t=suave.r.map((v,i)=>v+(nr[i]-v)*k),q=por(t,f),r2=norma(t.map((v,i)=>v-q*f[i]));suave={f,r:r2,u:cruz(r2,f)}}
+  const nr=X.map((v,i)=>v*co-Y[i]*so),nu=X.map((v,i)=>v*so+Y[i]*co);if(!s)return{f:Z,r:nr,u:nu};
+  const k=.18,f=norma(s.f.map((v,i)=>v+(Z[i]-v)*k)),t=s.r.map((v,i)=>v+(nr[i]-v)*k),q=por(t,f),r=norma(t.map((v,i)=>v-q*f[i]));return{f,r,u:cruz(r,f)};
+}
+function giro(e){
+  if(!abierto)return;const s=orienta(e,suave);if(!s)return;suave=s;
   if(!evento){evento=e.type;const p=$('#clu');if(p)p.textContent+=' Si el mapa no coincide, dibuje un ocho en el aire con el móvil para calibrar la brújula y aléjelo de metales.'}pide();
 }
 async function apunta(){
@@ -139,5 +143,5 @@ document.addEventListener('input',e=>{if(!abierto||!A)return;if(e.target.id=='ch
   if(e.target.id=='cru'){const k=e.target.value;if(k){ruta={k,i:0};elige(RUTAS[k][1][0][0])}else{ruta=null;sel=null;ultimo='';pide()}$('#dcl').scrollTop=0}});
 $('#dcl').addEventListener('close',()=>{abierto=false;sensor=false;clearInterval(reloj)});
 $('#bcie').onclick=()=>abre();
-return{dibujo,abre,_:{giro,ejes:()=>suave,azal,donde:i=>azal(donde(i)),nombre,calcula:async(l,d)=>{A=await lib();lug=l;fecha=(d-Date.now())/6e4;calcula()}}};
+return{dibujo,abre,lib,orienta,_:{giro,ejes:()=>suave,azal,donde:i=>azal(donde(i)),nombre,calcula:async(l,d)=>{A=await lib();lug=l;fecha=(d-Date.now())/6e4;calcula()}}};
 })();
