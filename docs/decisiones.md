@@ -13,10 +13,12 @@
 - 26/12/2026. Fotos propias en la hoja y no en Drive: evita pedir permiso sobre archivos de Drive. A cambio, el espacio es limitado (ver `salidas.md`).
 - 26/12/2026. Nota de Keep de constelaciones: 16 fichas. La nota cruzaba Águila y Cisne (Deneb es del Cisne; Altair, del Águila); corregido y señalado en las fichas.
 - 26/12/2026. Petición de Salvador: con el dispositivo ya vinculado, el enlace personal no debe estar a la vista. Queda plegado al final, porque solo se usa para otro dispositivo.
+- 26/12/2026. Función de cumbres escrita desde cero. No se copia ni se descompila la APK de PeakFinder: es una aplicación comercial ajena y este repositorio es público.
+- 26/12/2026. Descartados `overpass.kumi.systems` (error 504) y la copia europea de Terrain Tiles (sus imágenes no se pudieron leer desde la página).
 
 # Pendientes
 
-- Probar en el teléfono: cámara, ubicación, brújula y mapa del cielo.
+- Probar en el teléfono: cámara, ubicación, brújula, mapa del cielo y cumbres con la cámara.
 - A partir del 24/02/2027 (60 días de la cuenta, creada el 26/12/2026) y con 10 identificaciones útiles en los 30 días previos, requisitos tomados de un proyecto ajeno y por confirmar en iNaturalist: registrar la aplicación en `inaturalist.org/oauth/applications` y renovar con un solo botón.
 - Las curiosidades, las claves de reconocimiento y las localidades del catálogo no se han contrastado una a una con una fuente.
 - Fichas con dudas: filtro «Con observaciones» de la aplicación.

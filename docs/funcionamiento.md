@@ -1,8 +1,8 @@
 # Funcionamiento
 
-- `index.html`: estructura y estilos. `datos.js`: conexión con la hoja y fotos propias. `geologia.js` y `cielo-datos.js`: catálogos. `app.js`: fichas, repaso, identificación y altas. `campo.js`: geología, clave y observaciones. `cielo.js`: mapa estelar. Se cargan en ese orden.
+- `index.html`: estructura y estilos. `datos.js`: conexión con la hoja y fotos propias. `geologia.js` y `cielo-datos.js`: catálogos. `app.js`: fichas, repaso, identificación y altas. `campo.js`: geología, clave y observaciones. `cielo.js`: mapa estelar. `cumbres.js`: horizonte. `sw.js`: apertura sin cobertura. Se cargan en ese orden.
 - **Grupos:** h herbáceas, l árboles y arbustos, a animales, r rocas, m minerales, f formaciones, c cielo.
-- **Identificadores:** número = taxón de iNaturalist; `Q…` = elemento de Wikidata; `ui-`, `ub-`, `um-` = unidad geológica de IGME, BRGM o Macrostrat; `l…` = lugar del inventario del IGME; `c-`, `s-`, `k-` = constelación, estrella (HIP) o asterismo.
+- **Identificadores:** número = taxón de iNaturalist; `Q…` = elemento de Wikidata; `ui-`, `ub-`, `um-` = unidad geológica de IGME, BRGM o Macrostrat; `l…` = lugar del inventario del IGME; `c-`, `s-`, `k-` = constelación, estrella (HIP) o asterismo; `n-…` = cumbre de OpenStreetMap.
 - **Fotos:** API de iNaturalist (`taxa`, `observations`). Flor, fruto y hoja salen de las anotaciones 12/13, 12/14 y 36/38. Los meses, del histograma de España (`place_id=6774`), con un mínimo de 20 observaciones.
 - **Altas:** por nombre o pegando un enlace de taxón u observación de iNaturalist. La curiosidad se propone con la entradilla de Wikipedia en español.
 - **Identificar foto:** `POST /v1/computervision/score_image` de iNaturalist. La foto se reduce a 1024 px y pierde sus metadatos antes de enviarse. Ubicación opcional, redondeada a dos decimales. No crea observaciones. Exige el permiso (JWT) de la cuenta del usuario, que caduca a las 24 horas: se copia de `inaturalist.org/users/api_token` y se guarda solo en el navegador (`cuaderno-inat`). Al volver a la página se recoge del portapapeles si el navegador ya lo permite.
