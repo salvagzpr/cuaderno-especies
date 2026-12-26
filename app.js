@@ -117,11 +117,52 @@ async function busca(){const q=$('#an')?.value.trim(),n=++nb;if(!q||q.length<3)r
     if(n!=nb||!$('#ares'))return;R=r;
     $('#ares').innerHTML=R.map((t,i)=>`<button data-i="${i}">${buena(t.default_photo)?`<img src="${esc(t.default_photo.url)}" alt="">`:''}<span>${esc(t.preferred_common_name||t.name)}<br><i>${esc(t.name)}</i></span></button>`).join('')||'<p>Sin resultados.</p>'}
   catch{if($('#ares'))$('#ares').textContent='No se ha podido buscar. Compruebe la conexión.'}}
+// Identificación por foto con el modelo de iNaturalist. Exige un permiso (JWT) de la cuenta del usuario, que caduca a las 24 horas.
+const PERM='cuaderno-inat';
+const caduca=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000||0}catch{return 0}};
+const permiso=()=>{const t=leer(PERM,'');return caduca(t)>Date.now()+6e4?t:''};
+function guardaPermiso(x){const t=(String(x||'').match(/[\w-]+\.[\w-]+\.[\w-]+/)||[])[0]||'';if(caduca(t)<=Date.now()+6e4)return false;grabar(PERM,t);return true}
+function identifica(){viejo=null;nb++;permiso()?eligeFoto():renueva()}
+function renueva(m){
+  abre($('#dn'),cab('Conectar con iNaturalist')+`<div class="cu" id="ren"><p>${m||'iNaturalist da un permiso de 24 horas. Hay que renovarlo el día que vaya a identificar.'}</p><p>1. Abra la página del permiso y copie todo el texto. Si no ha iniciado sesión, iNaturalist se lo pedirá antes.</p><a class="enl" href="https://www.inaturalist.org/users/api_token" target="_blank" rel="noopener">Abrir la página del permiso</a><p>2. Vuelva aquí y péguelo.</p><button class="pri" data-peg>Pegar permiso</button><label>O péguelo a mano<input id="ptk" autocomplete="off"></label><p id="pm" role="status"></p></div>`);
+  $('#ptk').oninput=e=>{if(e.target.value.length>40)recibe(e.target.value)};
+}
+function recibe(t,callado){if(guardaPermiso(t))eligeFoto();else if(!callado)$('#pm').textContent='Ese texto no es un permiso válido o ya ha caducado. Cópielo de nuevo.'}
+async function pega(callado){let t;try{t=await navigator.clipboard.readText()}catch{if(!callado&&$('#pm'))$('#pm').textContent='El navegador no deja leer el portapapeles. Péguelo a mano en el recuadro.';return}if($('#ren'))recibe(t,callado)}
+// Al volver de iNaturalist, si ya se dio acceso al portapapeles, se recoge sin tocar nada.
+addEventListener('focus',async()=>{if(!$('#ren')||!$('#dn').open)return;try{if((await navigator.permissions.query({name:'clipboard-read'})).state=='granted')pega(true)}catch{}});
+function eligeFoto(){
+  const h=new Date(caduca(permiso())).toLocaleString('es',{weekday:'long',hour:'2-digit',minute:'2-digit'});
+  abre($('#dn'),cab('Identificar foto')+`<div class="cu" id="idf"><label class="file">Hacer o elegir una foto<input type="file" id="ff" accept="image/*"></label><label class="chk"><input type="checkbox" id="fl">Usar mi ubicación actual para afinar (solo si la foto es de aquí)</label><div id="fv"></div><div id="ares" role="status"></div><p class="cr">La foto se envía a iNaturalist solo para identificarla; no se publica. Permiso válido hasta el ${esc(h)}.</p></div>`);
+  $('#fl').checked=leer('cuaderno-lugar',false);$('#fl').onchange=e=>grabar('cuaderno-lugar',e.target.checked);
+  $('#ff').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)puntua(f)};
+}
+async function reduce(f){
+  const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1024/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
+  return new Promise((r,x)=>c.toBlob(z=>z?r(z):x(Error('foto')),'image/jpeg',.88)); // sin metadatos: no viaja la posición guardada en la foto
+}
+const lugar=()=>new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>r(p.coords),()=>r(null),{timeout:8000,maximumAge:6e5}):r(null));
+async function puntua(f){
+  const n=++nb,di=t=>{if(n==nb&&$('#ares'))$('#ares').textContent=t};let z;R=[];di('Preparando la foto…');
+  try{z=await reduce(f)}catch{return di('No se ha podido abrir esa imagen. Pruebe con otra en JPG.')}
+  if(n!=nb||!$('#fv'))return;const u=URL.createObjectURL(z);$('#fv').innerHTML=`<img src="${u}" alt="Foto que se identifica">`;$('#fv img').onload=()=>URL.revokeObjectURL(u);
+  const d=new FormData;d.append('image',z,'foto.jpg');let sin='';
+  if($('#fl').checked){di('Buscando su ubicación…');const p=await lugar();if(p){d.append('lat',p.latitude.toFixed(2));d.append('lng',p.longitude.toFixed(2))}else sin='<p>No se ha podido usar la ubicación.</p>'}
+  if(n!=nb)return;di('Identificando…');const a=new AbortController,t=setTimeout(()=>a.abort(),40000);let j;
+  try{const r=await fetch(API+'computervision/score_image?locale=es&preferred_place_id=6774',{method:'POST',body:d,headers:{Authorization:permiso()},signal:a.signal});
+    if(r.status==401){if(n==nb){grabar(PERM,'');renueva('El permiso ha caducado o no es válido. Renuévelo y repita la foto.')}return}
+    if(!r.ok)throw Error(r.status);j=await r.json()}
+  catch(e){return di(e.message=='429'?'iNaturalist ha recibido demasiadas peticiones. Espere un minuto.':'No se ha podido identificar. Compruebe la conexión y repita la foto.')}finally{clearTimeout(t)}
+  if(n!=nb||!$('#ares'))return;
+  const L=(j.results||[]).filter(x=>x.taxon).slice(0,8),v=x=>+(x.combined_score??x.vision_score)||0;R=L.map(x=>x.taxon);
+  $('#ares').innerHTML=sin+(R.length?`<h3>${v(L[0])>=80?'Lo más probable':'No hay un resultado claro: compare las fotos'}</h3>`:'<p>iNaturalist no ha dado ningún resultado.</p>')+L.map((x,i)=>{const t=x.taxon,s=v(x);return`<button data-i="${i}">${buena(t.default_photo)?`<img src="${esc(t.default_photo.url)}" alt="">`:''}<span>${esc(t.preferred_common_name||t.name)}<br><i>${esc(t.name)}</i><small>${s<1?'menos del 1':Math.round(s)} %${DATOS.una(t.id)?'. Ya está en su cuaderno':''}</small></span></button>`}).join('');
+}
 function formulario(t){
   abre($('#dn'),cab(t)+`<div class="cu"><i style="font-size:24px">${esc(nueva.n)}</i><label>Nombre común<input id="ac"></label><label>Grupo<select id="ag">${Object.entries(G).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label>Mi nota (dónde la vi, en qué me fijo)<textarea id="at" rows="3"></textarea></label><label>Cómo reconocerla<textarea id="ar" rows="2"></textarea></label><label>Curiosidad<textarea id="au" rows="4"></textarea></label><button class="pri" data-ok>Guardar</button></div>`);
   $('#ac').value=nueva.c||'';$('#ag').value=nueva.g;$('#at').value=nueva.nota||'';$('#ar').value=nueva.rec||'';$('#au').value=nueva.cur||'';
 }
-$('#dn').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+$('#dn').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if('peg'in D)return pega();
   if(D.i){const t=R[D.i],v=viejo&&DATOS.una(viejo);if(DATOS.una(t.id)){$('#dn').close();ficha(t.id);return}
     const d=new Date;nueva={id:String(t.id),n:t.name,c:t.preferred_common_name||t.name,g:v?v.g:t.iconic_taxon_name=='Plantae'?'h':'a',nota:v?.nota||'',alta:v?.alta||[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
     formulario(v?'Cambiar de especie':'Añadir especie');$('#au').placeholder='Buscando en Wikipedia…';const yo=nueva;
@@ -135,7 +176,7 @@ $('#dn').onclose=()=>{nueva=null;nb++};
 document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))e.target.closest('dialog').close()});
 $('#rej').onclick=e=>{const b=e.target.closest('[data-id]');if(b)ficha(+b.dataset.id)};
 $('#filtros').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;pinta()}};
-$('#bus').oninput=pinta;$('#brep').onclick=menu;$('#bnue').onclick=()=>alta();
+$('#bus').oninput=pinta;$('#brep').onclick=menu;$('#bnue').onclick=()=>alta();$('#bide').onclick=identifica;
 $('#rej').oninput=e=>{if(e.target.id=='pega'&&DATOS.conecta(e.target.value))arranca()};
 $('#bexp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,especies:DATOS.todas()},null,1)],{type:'application/json'}));a.download='cuaderno-especies-copia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 $('#bimp').onclick=()=>$('#fimp').click();
