@@ -68,10 +68,10 @@ with P() as p:
     im=io.BytesIO();Image.new('RGB',(3000,2000),'green').save(im,'JPEG');F=dict(name='f.jpg',mimeType='image/jpeg',buffer=im.getvalue())
     m.click('#bide');m.wait_for_selector('#ren');m.fill('#ptk','{"api_token":"'+jwt(-5)+'"}');assert 'caducado' in m.inner_text('#pm')
     m.fill('#ptk','{"api_token":"'+jwt(86400)+'"}');m.wait_for_selector('#ff',state='attached');m.set_input_files('#ff',F);m.wait_for_selector('#ares button')
-    assert '91 %' in m.inner_text('#ares') and 'Ya está' in m.inner_text('#ares') and CV[-1].startswith('a.');m.screenshot(path='/tmp/ident.png')
+    assert '91 %' in m.inner_text('#ares') and 'Ya está' in m.inner_text('#ares') and CV[-1].startswith('a.');m.screenshot(path='/tmp/ident.png');assert m.get_attribute('#fc','capture')=='environment' and m.get_attribute('#ff','capture') is None
     assert m.evaluate('document.documentElement.scrollWidth<=innerWidth')
     m.click('#ares button');m.wait_for_selector('#at');m.click('[data-ok]');m.wait_for_timeout(1300);assert BD['4937']['g']=='a';m.click('#dfi [data-x]')
-    m.click('#bide');m.wait_for_selector('#ff',state='attached');FALLO[0]=True;m.set_input_files('#ff',F);m.wait_for_selector('#ren');FALLO[0]=False
+    m.click('#bide');m.wait_for_selector('#ff',state='attached');FALLO[0]=True;m.set_input_files('#fc',F);m.wait_for_selector('#ren');FALLO[0]=False
     m.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://app.test');m.evaluate('t=>navigator.clipboard.writeText(t)',jwt(86400));m.evaluate("dispatchEvent(new Event('focus'))");m.wait_for_selector('#ff',state='attached')
     m.click('#dn [data-x]');m.click('#bqr');m.click('[data-cop]');m.wait_for_function("document.querySelector('#cm').textContent.startsWith('Copiado')");copia=m.evaluate('navigator.clipboard.readText()')
     otro=pag(380);otro.goto('https://app.test/');otro.fill('#pega',copia);otro.wait_for_selector('.fi');assert otro.locator('.fi').count()==len(BD)
