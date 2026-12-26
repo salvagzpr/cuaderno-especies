@@ -1,47 +1,61 @@
-import json,sys,os
-RA=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));BD={};CAE=[False];CV=[];FALLO=[False]
-import base64,time,io
-jwt=lambda s:'a.'+base64.urlsafe_b64encode(json.dumps(dict(user_id=1,exp=int(time.time())+s)).encode()).decode().rstrip('=')+'.c'
-SEM=sys.argv[1]  # copia .json con al menos 39 especies (no se guarda en el repositorio)
-from playwright.sync_api import sync_playwright as P
-from urllib.parse import urlparse,parse_qs
-def ph(i,l='cc-by'): return dict(id=i,license_code=l,url=f'https://inaturalist-open-data.s3.amazonaws.com/photos/{i}/square.jpg',attribution='(c) Autor, some rights reserved (CC BY)')
-def h(r):
-    u=urlparse(r.request.url)
-    if 'amazonaws' in u.netloc:
-        assert '/medium.' in u.path or '/square.' in u.path
-        n=int(u.path.split('/')[2])%360
-        return r.fulfill(content_type='image/svg+xml',body=f'<svg xmlns="http://www.w3.org/2000/svg" width="500" height="400"><rect width="500" height="400" fill="hsl({n} 45% 55%)"/></svg>')
-    if 'wikipedia' in u.netloc: j=dict(query=dict(pages={'1':dict(extract='Ave zancuda. Muy blanca. Resto')}))
-    elif 'inaturalist' in u.netloc:
-        if 'histogram' in u.path: j=dict(results=dict(month_of_year={str(i):i*9 for i in range(1,13)}))
-        elif 'score_image' in u.path:
-            if r.request.method=='OPTIONS': return r.fulfill(status=204,headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'})
-            CV.append(r.request.headers.get('authorization'));cu=r.request.post_data_buffer;assert b'\xff\xd8' in cu and b'Exif' not in cu
-            if FALLO[0]: return r.fulfill(status=401,json={},headers={'access-control-allow-origin':'*'})
-            j=dict(results=[dict(combined_score=91.4,taxon=dict(id=4937,name='Ciconia ciconia',preferred_common_name='Cigüeña',iconic_taxon_name='Aves',default_photo=ph(7))),dict(combined_score=.4,taxon=dict(id=76764,name='Echium plantagineum',iconic_taxon_name='Plantae'))])
-        elif 'autocomplete' in u.path: j=dict(results=[dict(id=4937,name='Ciconia ciconia',preferred_common_name='Cigüeña <b>blanca',iconic_taxon_name='Aves',default_photo=ph(7))])
-        elif '/taxa/' in u.path: j=dict(results=[dict(id=int(i),ancestors=[dict(rank='family',name='Fam')],taxon_photos=[dict(photo=ph(int(i)+k,None if k==0 else 'cc-by')) for k in range(6)]) for i in u.path.split('/')[-1].split(',')])
-        else: j=dict(results=[dict(photos=[ph(100+k)]) for k in range(5)])
-    elif 'script.google' in u.netloc:
-        if CAE[0]: return r.abort()
-        q=json.loads(r.request.post_data);assert q['k']=='k'*30
-        if q['op']=='todo': j=dict(ok=True,r=list(BD.values()))
-        else:
-            for x in q['c']:
-                if x['d'] is None: BD.pop(x['id'],None)
-                else: BD[x['id']]={k:str(v) for k,v in x['d'].items() if v!=''}
-            j=dict(ok=True)
-    elif u.netloc=='app.test':
-        import mimetypes,os
-        f=RA+(u.path if u.path!='/' else '/index.html');return r.fulfill(body=open(f,'rb').read(),content_type=mimetypes.guess_type(f)[0] or 'text/plain')
-    elif 'qrcode' in u.path: return r.fulfill(content_type='text/javascript',body='function qrcode(){return{addData(x){},make(){},createSvgTag(){return "<svg/>"}}}')
-    else: return r.abort()
-    r.fulfill(json=j,headers={'access-control-allow-origin':'*'})
+from simulador import *
+from simulador import h,BD,OB,FO,CAE,CV,FALLO,SEM,jwt,ph
+import datetime
+def CAMPO(pag,L,b):
+    n=pag(1100);n.goto(L);n.wait_for_timeout(800)
+    # Catálogo, alta y ficha geológica
+    n.click('[data-f=r]');n.wait_for_selector('#catg [data-cat]');assert n.locator('#catg [data-cat]').count()==27
+    n.click('[data-cat=Q41177]');n.wait_for_selector('#dn .gal img');n.click('[data-mete]');n.wait_for_timeout(1300);assert BD['Q41177']['c']=='Granito' and n.locator('#dfi .gal img').count()==6
+    assert n.locator('[data-cam]').count()==0;n.click('#dfi [data-x]')
+    # ¿Qué hay aquí?
+    n.click('#baqui');n.click('[data-gps]');n.wait_for_selector('[data-gu]');t=n.inner_text('#gr');assert 'Cámbrico inferior' in t and 'Caliza' in t and 'El Cerro <b>del Hierro' in t and 'km' in t,t
+    n.screenshot(path='/tmp/aqui.png');n.click('[data-gu]');n.click('[data-lu]');n.wait_for_timeout(1300);assert BD['ui-Z1500-182']['g']=='f' and BD['lAND577']['web'].startswith('https://info.igme')
+    n.fill('#cxy','44.24, 3.92');n.click('[data-cxy]');n.wait_for_timeout(700);assert 'Schistes et grès' in n.inner_text('#gr') and 'Esquisto' in n.inner_text('#gr')
+    n.fill('#cxy','37,93 -5,76');n.click('[data-cxy]');n.wait_for_timeout(500);assert n.input_value('#cxy').startswith('37.93')
+    n.fill('#cxy','-33.4, -70.6');n.click('[data-cxy]');n.wait_for_timeout(500);assert 'esquisto' in n.inner_text('#gr').lower();n.click('#dc [data-x]')
+    # Clave
+    n.click('#bclave');
+    for k in ('b=m','r=n','t=c'): a,v=k.split('=');n.click(f'[data-kq={a}][data-kv={v}]')
+    n.wait_for_timeout(500);t=n.inner_text('#kr');assert 'Galena' in t and 'Pirita' in t and 'Yeso' not in t;n.screenshot(path='/tmp/clave.png');n.click('#dc [data-x]')
+    # Observación desde galería, sin lugar en la foto; edición, mapa, exportación y borrado
+    from PIL import Image
+    im=io.BytesIO();Image.effect_noise((1600,1200),90).convert('RGB').save(im,'JPEG');F=dict(name='g.jpg',mimeType='image/jpeg',buffer=im.getvalue())
+    n.click('#bobs');n.wait_for_timeout(300);assert n.input_value('#oxy').startswith('37.93');n.set_input_files('#og',F);n.wait_for_selector('#opf img');n.wait_for_timeout(500);assert n.input_value('#oxy')=='' and 'no trae el lugar' in n.inner_text('#opo')
+    n.click('[data-omap]');n.wait_for_selector('#omp.leaflet-container');n.wait_for_timeout(300);n.click('#omp',position=dict(x=200,y=150));assert n.input_value('#oxy')
+    n.select_option('#ofi','Q41177');n.fill('#osa','Sierra Norte');n.fill('#ono','=nota');k=len(OB);n.click('[data-ogu]');n.wait_for_timeout(2500);assert len(OB)==k+1 and n.locator('#mp.leaflet-container').count()==1
+    o=[x for x in OB.values() if x.get('salida')=='Sierra Norte'][0];assert 1000<len(FO[o['fotos']])<340000 and n.locator('#sal .fs img[src^=data]').count()>=1;n.screenshot(path='/tmp/salidas.png')
+    with n.expect_download() as d:n.click('#bgj')
+    d.value.save_as('/tmp/o.geojson');G=json.load(open('/tmp/o.geojson'));assert len(G['features'])==len([x for x in OB.values() if x.get('lat')]) and G['features'][0]['geometry']['coordinates'][0]<0
+    # La foto propia aparece en la ficha desde otro dispositivo
+    s=pag(380,True);s.goto(L);s.wait_for_timeout(900);assert s.evaluate('document.documentElement.scrollWidth<=innerWidth');s.screenshot(path='/tmp/movil.png');s.click('[data-id=Q41177]');s.wait_for_selector('.gal img[src^=data]');assert s.evaluate("document.querySelector('#dfi').scrollWidth<=innerWidth")
+    s.click('#dfi [data-oe]');s.click('[data-odel]');s.click('[data-odel]');s.wait_for_timeout(1500);assert o['id'] not in OB and o['fotos'] not in FO;s.click('#vf') if s.is_visible('#vf') else None
+    # Cielo
+    if n.locator('dialog[open]').count(): n.click('dialog[open] [data-x]')
+    n.evaluate("navigator.permissions");n.click('#bcie');n.wait_for_function("document.querySelector('#ci').innerText.includes('Mira')||document.querySelector('#ci').innerText.includes('centro')")
+    # Comprobación independiente: a 26/12/2026 23:00 en Sevilla, la Polar está al norte a unos 37 grados y Orión alto al sudeste o sur
+    r=n.evaluate("(async()=>{await CIELO._.calcula([37.39,-5.99],new Date('2026-12-26T22:00:00Z'));return ['s-11767','c-Ori','s-32349','s-91262','c-Sco'].map(i=>CIELO._.donde(i))})()")
+    assert min(r[0][0],360-r[0][0])<1.2 and abs(r[0][1]-37.4)<1 and 120<r[1][0]<200 and 40<r[1][1]<60 and 0<r[2][1]<40 and r[4][1]<0,r
+    n.click('#dcl [data-x]');n.click('#bcie');n.wait_for_timeout(900);n.select_option('#cru','invierno');n.wait_for_timeout(300);assert '1 de 9' in n.inner_text('#ci') and 'Orión' in n.inner_text('#ci');n.click('[data-cr="1"]');n.click('[data-cr="1"]');assert 'Sirio' in n.inner_text('#ci');n.screenshot(path='/tmp/cielo.png')
+    n.fill('#cb','Vega');n.wait_for_timeout(200);assert 'Vega' in n.inner_text('#ci');n.click('[data-chy]');assert 'Constelaciones' in n.inner_text('#chl') or 'claridad' in n.inner_text('#chl')
+    n.click('[data-cfi]');n.wait_for_selector('#dn .gal img');n.click('[data-mete]');n.wait_for_timeout(1200);assert BD['s-91262']['g']=='c';n.click('#dfi [data-cielo]');n.wait_for_timeout(500);assert 'Vega' in n.inner_text('#ci')
+    # Sensores: móvil vertical mirando al norte, al horizonte
+    n.evaluate("document.querySelector('#cse').click();for(let i=0;i<60;i++)CIELO._.giro({type:'deviceorientationabsolute',absolute:true,alpha:0,beta:90,gamma:0})");az=n.evaluate("CIELO._.azal(CIELO._.ejes().f)");assert min(az[0],360-az[0])<1 and abs(az[1])<1,az
+    n.evaluate("for(let i=0;i<90;i++)CIELO._.giro({type:'deviceorientationabsolute',absolute:true,alpha:270,beta:135,gamma:0})");az=n.evaluate("CIELO._.azal(CIELO._.ejes().f)");assert abs(az[0]-90)<2 and abs(az[1]-45)<2,az
+    n.click('#dcl [data-x]')
+    # Repaso de cielo y de geología
+    for g in ('c','geo'):
+        n.click('#brep');n.select_option('#qg',g);n.click('[data-ini]')
+        for i in range(12):
+            n.wait_for_timeout(120)
+            if n.locator('[data-otra]').count():break
+            n.wait_for_selector('#qf img');assert n.locator('#qo button').count()==4
+            if i==0:n.screenshot(path=f'/tmp/q{g}.png')
+            n.locator('#qo button').first.click();n.click('[data-sig]')
+        n.click('#dq [data-x]')
 with P() as p:
     b=p.chromium.launch();ERR=[]
     def pag(w=1200,oscuro=False):
-        c=b.new_context(viewport=dict(width=w,height=800),color_scheme='dark' if oscuro else 'light');g=c.new_page();g.on('pageerror',lambda e:ERR.append(str(e)));g.route('**/*',h);return g
+        c=b.new_context(permissions=['geolocation'],geolocation=dict(latitude=37.93,longitude=-5.76,accuracy=8),timezone_id='Europe/Madrid',locale='es-ES',viewport=dict(width=w,height=800),color_scheme='dark' if oscuro else 'light');g=c.new_page();g.on('pageerror',lambda e:ERR.append(str(e)));g.route('**/*',h);return g
     L='https://app.test/#enlace=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAb-1%2Fexec%7C'+'k'*30
     g=pag();g.goto('https://app.test/');g.wait_for_selector('#pega');assert g.locator('.fi').count()==0
     g.fill('#pega',L);g.wait_for_timeout(300);assert 'vacío' in g.inner_text('#rej')
@@ -70,10 +84,11 @@ with P() as p:
     m.fill('#ptk','{"api_token":"'+jwt(86400)+'"}');m.wait_for_selector('#ff',state='attached');m.set_input_files('#ff',F);m.wait_for_selector('#ares button')
     assert '91 %' in m.inner_text('#ares') and 'Ya está' in m.inner_text('#ares') and CV[-1].startswith('a.');m.screenshot(path='/tmp/ident.png');assert m.get_attribute('#fc','capture')=='environment' and m.get_attribute('#ff','capture') is None
     assert m.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    m.click('#ares button');m.wait_for_selector('#at');m.click('[data-ok]');m.wait_for_timeout(1300);assert BD['4937']['g']=='a';m.click('#dfi [data-x]')
+    m.click('#ares button');m.wait_for_selector('#aob');m.click('[data-ok]');m.wait_for_selector('#opf img');m.fill('#ono','En el campanario');m.wait_for_function("document.querySelector('#oxy').value") if False else None;m.fill('#oxy','37.95, -5.61');m.dispatch_event('#oxy','change');m.click('[data-ogu]');m.wait_for_timeout(2500);o=list(OB.values())[0];assert BD['4937']['g']=='a' and o['ficha']=='4937' and o['lat']=='37.95' and 'Calizas' in o['geo'] and o['fotos'] in FO,o;m.click('#vf')
     m.click('#bide');m.wait_for_selector('#ff',state='attached');FALLO[0]=True;m.set_input_files('#fc',F);m.wait_for_selector('#ren');FALLO[0]=False
     m.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://app.test');m.evaluate('t=>navigator.clipboard.writeText(t)',jwt(86400));m.evaluate("dispatchEvent(new Event('focus'))");m.wait_for_selector('#ff',state='attached')
     m.click('#dn [data-x]');m.click('#bqr');m.click('[data-cop]');m.wait_for_function("document.querySelector('#cm').textContent.startsWith('Copiado')");copia=m.evaluate('navigator.clipboard.readText()')
     otro=pag(380);otro.goto('https://app.test/');otro.fill('#pega',copia);otro.wait_for_selector('.fi');assert otro.locator('.fi').count()==len(BD)
-    g.click('#bqr');assert g.locator('#qr svg').count()==1
+    CAMPO(pag,L,b)
+    g.reload();g.wait_for_timeout(500);g.click('#bqr');assert g.locator('#qr svg').count()==1
     assert not ERR,ERR;print('correcto')
