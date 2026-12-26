@@ -9,5 +9,5 @@
 - **Guardado:** primero en el dispositivo y después en la hoja. Sin cobertura queda en cola. Si dos dispositivos cambian la misma ficha, gana el último en enviar.
 - **Hoja:** pestaña «Especies», una fila por especie, clave = ID de iNaturalist. Las columnas se localizan por su cabecera: se pueden mover, no renombrar.
 - **Seguridad:** el script solo alcanza su hoja (`spreadsheets.currentonly`) y exige la clave guardada en sus propiedades. Quien tenga el enlace personal puede leer y cambiar el cuaderno. Para anularlo, borrar la propiedad CLAVE y ejecutar `preparar()`.
-- **Enlace personal:** en la hoja, menú «Cuaderno»; en la aplicación, «Abrir en el móvil» (código QR).
+- **Enlace personal:** en la hoja, menú «Cuaderno»; en la aplicación, «Mi enlace personal» (copiar o código QR). La clave se guarda por navegador: si el QR se abre en Brave, Chrome sigue vacío hasta pegar el enlace. Al cambiar `app.js` o `datos.js`, subir el número `?v=` en `index.html`.
 - **Copias:** botones al pie de la página e historial de versiones de la hoja.
