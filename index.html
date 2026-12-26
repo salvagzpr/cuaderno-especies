@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Cuaderno de especies</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1d4a32"><link rel="manifest" href="manifest.json"><link rel="icon" href="icono.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101a14);--ink:light-dark(#15251b,#e9f0e6);--mut:light-dark(#50614f,#a5b5a3);--banda:light-dark(#1d4a32,#17382a);--sua:light-dark(#edf3e6,#1b2a20);--lin:light-dark(#cbd8c3,#34473a);--jac:light-dark(#5a3da8,#c3b1ff);--jac2:light-dark(#fff,#1a1138);--mal:light-dark(#a92b1c,#ff9c8c)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}i,.sci{font-family:Alegreya,Georgia,serif;font-style:italic}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--lin);background:var(--bg);border-radius:8px;padding:6px 16px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--lin);background:var(--bg);border-radius:8px;padding:8px 12px}
+:focus-visible{outline:3px solid var(--jac);outline-offset:2px}.pri{background:var(--jac);color:var(--jac2);border-color:var(--jac);font-weight:700}
+a{color:var(--jac)}img{max-width:100%;display:block}p{margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+header{background:var(--banda);color:#fff;padding:26px max(4vw,16px) 20px}
+header>div{max-width:1240px;margin:auto;display:grid;gap:16px}
+.tit{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}h1{font-size:clamp(34px,5vw,50px)}
+.acc{display:flex;gap:10px;flex-wrap:wrap}header button{background:transparent;color:#fff;border-color:#ffffff70}header .pri{background:#fff;color:#1d4a32;border-color:#fff}
+header input{background:#fff;color:#15251b;border:0}header input::placeholder{color:#50614f}
+#filtros{display:flex;gap:8px;overflow-x:auto;padding:3px}#filtros button{flex:none;border-radius:99px}#filtros [aria-pressed=true]{background:#fff;color:#1d4a32;font-weight:700}
+main{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 40px}
+#aviso{padding:12px 16px;background:var(--sua);border-radius:8px;margin-bottom:18px}
+#rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:22px 16px;align-items:start}
+@media(max-width:520px){#rej{grid-template-columns:1fr 1fr;gap:16px 10px}}
+.fi{all:unset;box-sizing:border-box;cursor:pointer;display:block}.fi:focus-visible{outline:3px solid var(--jac);outline-offset:4px}
+.fo{aspect-ratio:4/5;background:var(--sua);border-radius:6px;overflow:hidden;position:relative}.fo img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.fi:hover img{transform:scale(1.04)}
+.fo b{position:absolute;left:8px;bottom:8px;background:var(--bg);font-size:14px;padding:1px 9px;border-radius:99px;font-weight:500}
+.fi strong{display:block;font-size:18px;line-height:1.2;margin-top:8px}.fi .sci{color:var(--mut)}
+footer{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 40px;border-top:1px solid var(--lin);color:var(--mut);font-size:15px;display:grid;gap:12px}footer p{max-width:75ch}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(960px,100vw);max-width:100vw;max-height:100dvh;border-radius:12px;overflow-x:hidden}dialog::backdrop{background:#0a120ddd}
+@media(max-width:700px){dialog{width:100vw;height:100dvh;border-radius:0;margin:0}}
+.cab{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--lin)}
+.cu{padding:18px;display:grid;gap:18px}.cu h2{font-size:clamp(28px,4vw,38px)}.cu h3{font-size:20px;margin-bottom:4px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;min-height:min(48vh,400px)}
+.gal figure{margin:0;flex:none;scroll-snap-align:start;max-width:92%}.gal img{height:min(46vh,380px);width:auto;max-width:100%;object-fit:cover;border-radius:6px;background:var(--sua)}
+figcaption,.cr{font-size:13px;color:var(--mut);max-width:44ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px}
+.rev{background:var(--sua);border-radius:8px;padding:14px 16px}.nota{font-family:Alegreya,Georgia,serif;font-size:20px;line-height:1.4}
+.mes{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:92px;align-items:end;max-width:460px}.mes div{display:grid;align-content:end;height:100%;text-align:center;font-size:13px;grid-template-rows:1fr auto}.mes span{align-self:end;background:var(--jac);border-radius:3px 3px 0 0;min-height:2px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.fila select{width:auto}
+#qf{height:min(50vh,440px);background:var(--sua);border-radius:8px;overflow:hidden;display:grid;place-items:center}#qf img{width:100%;height:100%;object-fit:contain}
+#qo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}#qo button{text-align:left;padding:10px 16px}#qo .sci{display:block;color:var(--mut)}#qo .ok{outline:3px solid light-dark(#1d7a45,#6fd79a)}#qo .no{outline:3px solid var(--mal)}
+.bar{height:6px;background:var(--sua);border-radius:9px;flex:1}.bar span{display:block;height:100%;background:var(--jac);border-radius:9px}
+#ares button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px}#ares img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+</style></head><body>
+<header><div>
+<div class="tit"><h1>Cuaderno de especies</h1><div class="acc"><button class="pri" id="brep">Repasar</button><button id="bnue">Añadir especie</button></div></div>
+<input id="bus" type="search" placeholder="Buscar por nombre, familia, lugar o nota" aria-label="Buscar">
+<div id="filtros" role="group" aria-label="Filtros"></div></div></header>
+<main><p id="aviso" role="status" hidden></p><div id="rej"></div></main>
+<footer><p>Fotografías: iNaturalist, solo con licencia Creative Commons y con su autoría en cada ficha. Las curiosidades y las claves de reconocimiento se redactaron para este cuaderno y no se han contrastado una a una con una fuente. No sirve para decidir si una planta es comestible.</p>
+<div class="fila"><button id="bqr" hidden>Abrir en el móvil</button><button id="bexp">Guardar copia</button><button id="bimp">Cargar copia</button><input type="file" id="fimp" accept=".json" hidden></div></footer>
+<dialog id="dfi" aria-label="Ficha"></dialog><dialog id="dq" aria-label="Repaso"></dialog><dialog id="dn" aria-label="Añadir especie"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body></html>
