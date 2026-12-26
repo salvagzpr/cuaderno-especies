@@ -1,5 +1,7 @@
 import json,sys,os
-RA=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));BD={};CAE=[False]
+RA=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));BD={};CAE=[False];CV=[];FALLO=[False]
+import base64,time,io
+jwt=lambda s:'a.'+base64.urlsafe_b64encode(json.dumps(dict(user_id=1,exp=int(time.time())+s)).encode()).decode().rstrip('=')+'.c'
 SEM=sys.argv[1]  # copia .json con al menos 39 especies (no se guarda en el repositorio)
 from playwright.sync_api import sync_playwright as P
 from urllib.parse import urlparse,parse_qs
@@ -13,6 +15,11 @@ def h(r):
     if 'wikipedia' in u.netloc: j=dict(query=dict(pages={'1':dict(extract='Ave zancuda. Muy blanca. Resto')}))
     elif 'inaturalist' in u.netloc:
         if 'histogram' in u.path: j=dict(results=dict(month_of_year={str(i):i*9 for i in range(1,13)}))
+        elif 'score_image' in u.path:
+            if r.request.method=='OPTIONS': return r.fulfill(status=204,headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'})
+            CV.append(r.request.headers.get('authorization'));cu=r.request.post_data_buffer;assert b'\xff\xd8' in cu and b'Exif' not in cu
+            if FALLO[0]: return r.fulfill(status=401,json={},headers={'access-control-allow-origin':'*'})
+            j=dict(results=[dict(combined_score=91.4,taxon=dict(id=4937,name='Ciconia ciconia',preferred_common_name='Cigüeña',iconic_taxon_name='Aves',default_photo=ph(7))),dict(combined_score=.4,taxon=dict(id=76764,name='Echium plantagineum',iconic_taxon_name='Plantae'))])
         elif 'autocomplete' in u.path: j=dict(results=[dict(id=4937,name='Ciconia ciconia',preferred_common_name='Cigüeña <b>blanca',iconic_taxon_name='Aves',default_photo=ph(7))])
         elif '/taxa/' in u.path: j=dict(results=[dict(id=int(i),ancestors=[dict(rank='family',name='Fam')],taxon_photos=[dict(photo=ph(int(i)+k,None if k==0 else 'cc-by')) for k in range(6)]) for i in u.path.split('/')[-1].split(',')])
         else: j=dict(results=[dict(photos=[ph(100+k)]) for k in range(5)])
@@ -57,5 +64,14 @@ with P() as p:
         assert 'de 10' in m.inner_text('#dq h2');m.click('#dq [data-x]')
     m.wait_for_timeout(1300);assert BD['153440']['rv']=='sí' and sum('prox' in x for x in BD.values())>=10
     m.click('[data-id="4937"]');m.click('[data-del]');m.click('[data-del]');m.wait_for_timeout(1300);assert '4937' not in BD and len(BD)==38
+    from PIL import Image
+    im=io.BytesIO();Image.new('RGB',(3000,2000),'green').save(im,'JPEG');F=dict(name='f.jpg',mimeType='image/jpeg',buffer=im.getvalue())
+    m.click('#bide');m.wait_for_selector('#ren');m.fill('#ptk','{"api_token":"'+jwt(-5)+'"}');assert 'caducado' in m.inner_text('#pm')
+    m.fill('#ptk','{"api_token":"'+jwt(86400)+'"}');m.wait_for_selector('#ff',state='attached');m.set_input_files('#ff',F);m.wait_for_selector('#ares button')
+    assert '91 %' in m.inner_text('#ares') and 'Ya está' in m.inner_text('#ares') and CV[-1].startswith('a.');m.screenshot(path='/tmp/ident.png')
+    assert m.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    m.click('#ares button');m.wait_for_selector('#at');m.click('[data-ok]');m.wait_for_timeout(1300);assert BD['4937']['g']=='a';m.click('#dfi [data-x]')
+    m.click('#bide');m.wait_for_selector('#ff',state='attached');FALLO[0]=True;m.set_input_files('#ff',F);m.wait_for_selector('#ren');FALLO[0]=False
+    m.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://app.test');m.evaluate('t=>navigator.clipboard.writeText(t)',jwt(86400));m.evaluate("dispatchEvent(new Event('focus'))");m.wait_for_selector('#ff',state='attached')
     g.click('#bqr');assert g.locator('#qr svg').count()==1
     assert not ERR,ERR;print('correcto')
