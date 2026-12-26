@@ -66,13 +66,13 @@ async function situa(la,lo,opc={}){
   const pn=nombres(la,lo).then(x=>x,()=>null);const m=[];for(const[z,r]of CAPAS){m.push(await mosaico(la,lo,z,r,av));if(k!=n||!on)return}
   tot=m.reduce((s,x)=>s+x.total,0);const mal=m.reduce((s,x)=>s+x.mal,0);if(mal>tot*.3){i.innerHTML='<p>No se ha podido cargar el relieve. Compruebe la conexión o elija una zona que ya haya abierto con cobertura.</p>';return}
   M=m;suelo=cota(M,la,lo);await calcula(k);if(k!=n)return;i.innerHTML='<p>Buscando los nombres de las cumbres…</p>';T=await pn;if(k!=n||!on)return;const sin=!T;T=T||[];await rotula(k);if(k!=n)return;
-  if(opc.hacia!=null)mira.az=opc.hacia;else if(V[0])mira.az=V[0].az;mira.al=3;pide();resumen(sin?'No se han podido cargar los nombres. Vuelva a intentarlo en un momento.':mal?'Faltan algunas piezas del relieve: puede haber huecos.':'');sol();
+  if(opc.hacia!=null)mira.az=opc.hacia;else if(V[0])mira.az=V[0].az;encuadra();pide();resumen(sin?'No se han podido cargar los nombres. Vuelva a intentarlo en un momento.':mal?'Faltan algunas piezas del relieve: puede haber huecos.':'');sol();
 }
 async function calcula(k){$('#ui').innerHTML='<p>Calculando el horizonte…</p>';const h=await perfil(M,pto[0],pto[1],suelo+2+sube,sigo(k));if(h){H=h;pide()}}
 async function rotula(k){const v=await visibles(M,H,pto[0],pto[1],suelo+2+sube,T,sigo(k));if(v){V=v;lista();pide()}}
 function resumen(t=''){const c=V.length;$('#ui').innerHTML=`<strong>${c?num(c)+(c==1?' cumbre con nombre a la vista':' cumbres con nombre a la vista'):'Ninguna cumbre con nombre a la vista'}</strong><p>Está a ${num(suelo+sube)} m de altitud${sube?', '+num(sube)+' m por encima del suelo':''}. ${c?'Toque una para saber más.':'Pruebe a subir sobre el suelo o a cambiar de lugar.'} ${esc(t)}</p>`}
 const donde=p=>`${num(p.h)} m. A ${lejos(p.d)} km, hacia el ${rumbo(p.az)} (${Math.round(p.az)}°).`;
-function elige(p,mueve=true){sel=p;if(mueve&&!sensor){mira.az=p.az;if(p.g>campo/3)mira.al=p.g}
+function elige(p,mueve=true){sel=p;if(mueve&&!sensor){mira.az=p.az;encuadra()}
   const f='n-'+p.id,w=p.w.match(/^([a-z-]{2,12}):(.+)$/);$('#ui').innerHTML=`<strong style="font-size:22px">${esc(p.c)}</strong><p>${donde(p)}</p><div class="fila">${DATOS.una(f)?`<button data-abre="${esc(f)}">Ver mi ficha</button>`:'<button data-uf>Guardar ficha</button>'}<button data-uv>Mirar desde esa cima</button><button data-ux>Soltar</button><a href="https://www.openstreetmap.org/node/${+p.id}" target="_blank" rel="noopener">Mapa</a>${w?`<a href="https://${w[1]}.wikipedia.org/wiki/${encodeURIComponent(w[2])}" target="_blank" rel="noopener">Wikipedia</a>`:''}</div>`;pide()}
 function lista(){const L=V.slice(0,60);$('#uli').innerHTML=L.length?`<details><summary>Lista de cumbres a la vista (${num(V.length)})</summary>${L.map((p,i)=>`<button class="li" data-ul="${i}"><span><strong>${esc(p.c)}</strong><small>${donde(p)}</small></span></button>`).join('')}</details>`:'';$('#ulb').innerHTML=V.slice(0,300).map(p=>`<option value="${esc(p.c)}">`).join('')}
 
@@ -113,7 +113,9 @@ function pinta(){
   if(sel&&!U.some(u=>u.p.id==sel.id)){const s=dif(sel.az-caz)>0?1:-1;x.fillStyle='#5a3da8';x.beginPath();x.moveTo(W/2+s*(W/2-10),A/2);x.lineTo(W/2+s*(W/2-34),A/2-15);x.lineTo(W/2+s*(W/2-34),A/2+15);x.fill()}
   x.textAlign='start';
 }
-let puestos=[];const pide=()=>{if(!dib)dib=requestAnimationFrame(pinta)};
+let puestos=[];// Baja el horizonte lo justo para que los rótulos quepan por encima de lo más alto que hay a la vista.
+function encuadra(){const c=$('#uc');if(!H||!c?.clientWidth)return;const K=c.clientWidth/campo;let g=0;for(let a=-campo/2;a<=campo/2;a+=.5)g=Math.max(g,cielo(mira.az+a));mira.al=Math.max(3,g*vex+3-(c.clientHeight*.62-165)/K)}
+const pide=()=>{if(!dib)dib=requestAnimationFrame(pinta)};
 
 /* ---------- Pantalla ---------- */
 function abre(p){
@@ -172,7 +174,7 @@ document.addEventListener('click',async e=>{
   if(b.id=='uan'&&pto){const f=await imagen(),p=pto,s=sel&&DATOS.una('n-'+sel.id)?'n-'+sel.id:'';$('#dcu').close();CAMPO.anota({ficha:s,lat:String(p[0]),lng:String(p[1]),foto:{f,cam:true}})}
   if('ub'in D){if(D.ub!='si'){D.ub='si';b.textContent='Confirmar: borrar zonas guardadas';return}if(self.caches)await caches.delete(CAJA);grabar('cuaderno-cumbres-zonas',[]);D.ub='';b.textContent='Borrar zonas guardadas';zonas()}
 });
-document.addEventListener('input',e=>{if(!on)return;const i=e.target;if(i.id=='ual'){alc=+i.value;$('#uda').textContent=alc+' km';pide()}if(i.id=='uso')pide();if(i.id=='ure'){vex=i.checked?3:1;pide()}
+document.addEventListener('input',e=>{if(!on)return;const i=e.target;if(i.id=='ual'){alc=+i.value;$('#uda').textContent=alc+' km';pide()}if(i.id=='uso')pide();if(i.id=='ure'){vex=i.checked?3:1;encuadra();pide()}
   if(i.id=='ub'){const q=APP.norm(i.value.trim()),p=q.length>2&&V.find(p=>APP.norm(p.c)==q);if(p){elige(p);$('#dcu').scrollTop=0}}
   if(i.id=='usu'){sube=Math.round((i.value/100)**2*3000);$('#uds').textContent=num(sube)+' m';clearTimeout(tm);tm=setTimeout(async()=>{if(!M||!on)return;const k=++n;sel=null;await calcula(k);if(k!=n)return;await rotula(k);if(k==n){resumen();sol()}},350)}});
 document.addEventListener('change',e=>{if(on&&e.target.id=='uxy'){const c=CAMPO.coord(e.target.value);if(c)situa(...c);else $('#ui').innerHTML='<p>Escriba dos números, por ejemplo 37.18, -3.59.</p>'}});

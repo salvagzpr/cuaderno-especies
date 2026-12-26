@@ -91,7 +91,8 @@ $('#dfi').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.
   if('del'in D){if(D.del!='si'){D.del='si';b.textContent='Confirmar: quitar';return}
     DATOS.quita(actual);pinta();$('#dfi').close()}};
 // Repaso: sistema de cajas. Cada acierto aleja la siguiente vez; cada fallo la devuelve a hoy.
-const conFoto=s=>esBio(s)||F[s.id]?.general?.length||CAT[s.id]||esDib(s.id)||CAMPO.de(s.id).some(o=>o.fotos);
+// Las cumbres quedan fuera: su imagen suele ser el horizonte rotulado, que ya dice el nombre.
+const conFoto=s=>s.id[0]!='n'&&(esBio(s)||F[s.id]?.general?.length||CAT[s.id]||esDib(s.id)||CAMPO.de(s.id).some(o=>o.fotos));
 const baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let Q=null;
 function menu(){
@@ -113,7 +114,7 @@ async function pregunta(){
     $('#qo').innerHTML=baraja([nom(s),...D.slice(0,3)]).map(o=>{const[a,b]=o.split('|');return`<button data-r="${esc(o)}">${esc(a)}${esBio(s)?`<span class="sci">${esc(b)}</span>`:''}</button>`}).join('');
   }else $('#qo').innerHTML='<button class="pri" data-ver>Comprobar</button>';
   let k=baraja([...(esBio(s)&&s.g!='a'?['general','flor','fruto','hoja']:['general']),...(CAMPO.de(s.id).some(o=>o.fotos)?['mias']:[])])[0],p=[];
-  try{p=await fotos(s.id,k);if(!p.length)p=await fotos(s.id,k='general')}catch{p=F[s.id]?.general||[];k='general'}
+  try{p=await fotos(s.id,k);if(!p.length)p=await fotos(s.id,k=k=='general'?'mias':'general')}catch{p=F[s.id]?.general||[];k='general'}
   p=p.filter(x=>!x.et);
   if(Q!=q||q.L[q.i]!=s||!$('#qf'))return;
   const x=baraja(p)[0];$('#qf').innerHTML=x?`<img src="${esc(x.u)}" alt="Fotografía de la especie que hay que reconocer">`:'<p>Sin fotografía disponible.</p>';$('#qa').textContent=x?(k=='general'?'':ORG[k]+'. ')+x.a:'';
