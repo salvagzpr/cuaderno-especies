@@ -20,7 +20,7 @@
 
 - La orientación del móvil comparte `CIELO.orienta` con el mapa del cielo. La brújula se corrige arrastrando la vista.
 - Cámara: el ángulo de visión no lo da el navegador. Se parte de 46° en vertical y 62° en horizontal, y se ajusta con + y −.
-- «Guardar ficha» crea `n-<nodo de OpenStreetMap>` en el grupo f, con coordenadas. «Anotar con esta vista» abre una observación con la imagen.
+- «Guardar ficha» crea `n-<nodo de OpenStreetMap>` en el grupo f, con coordenadas. «Anotar con esta vista» abre una observación con la imagen. Las fichas `n-…` no entran en el repaso: la imagen ya lleva el nombre.
 - **Sin cobertura:** `sw.js` guarda la aplicación (red primero, copia si falla) y `cuaderno-relieve` guarda las zonas abiertas, unos 10 MB cada una. El navegador puede borrarlas si falta espacio.
 
 ## Límites
