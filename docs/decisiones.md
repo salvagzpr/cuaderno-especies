@@ -15,6 +15,7 @@
 - 26/12/2026. Petición de Salvador: con el dispositivo ya vinculado, el enlace personal no debe estar a la vista. Queda plegado al final, porque solo se usa para otro dispositivo.
 - 26/12/2026. Función de cumbres escrita desde cero. No se copia ni se descompila la APK de PeakFinder: es una aplicación comercial ajena y este repositorio es público.
 - 26/12/2026. Descartados `overpass.kumi.systems` (error 504) y la copia europea de Terrain Tiles (sus imágenes no se pudieron leer desde la página).
+- 27/12/2026. Petición de Salvador: nombre Natureza, logotipo que no sea solo un brote, sin verde fijo, pie plegado y un diseño menos genérico. Ver `diseno.md`. Se mantienen repositorio, dirección, claves `cuaderno-*` y menú «Cuaderno» de la hoja para no romper enlaces ni volver a publicar el script.
 
 # Pendientes
 
