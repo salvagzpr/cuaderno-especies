@@ -48,27 +48,43 @@ async function fotos(id,k){
 }
 const hoy=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),SALTO=[0,1,3,7,16,35];
 const toca=s=>(+s.prox||0)<=hoy();
+let ult='',lim=null; // último dibujo de las fichas: si nada cambia, no se rehace y se conserva el desplazamiento
+const portada=s=>esDib(s.id)?CIELO.dibujo(s.id)[0]?.u:F[s.id]?.general?.[0]?.u||mapaDe(s);
+const tarjeta=s=>{const p=portada(s);return`<button class="fi" data-id="${esc(s.id)}"><div class="fo">${p?`<img loading="lazy" src="${esc(p)}" alt="">`:''}${s.rev?'<b title="Con dudas" aria-label="Con dudas">?</b>':''}</div><strong>${esc(s.c.split(',')[0])}</strong><span class="${esBio(s)?'sci':'sub'}">${esc(s.n)}</span></button>`};
 function pinta(){
-  const T=todas(),q=norm($('#bus').value.trim()),cu={t:T.length};for(const s of T){cu[s.g]=(cu[s.g]||0)+1;if(s.rev)cu.o=(cu.o||0)+1}
-  $('#filtros').innerHTML=[['t','Todas'],...Object.entries(G),['o','Con dudas']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filtro==k}">${n} (${cu[k]||0})</button>`).join('');
+  const T=todas(),q=norm($('#bus').value.trim()),cu={t:T.length,o:0};for(const s of T){cu[s.g]=(cu[s.g]||0)+1;if(s.rev)cu.o++}
+  if(filtro=='o'&&!cu.o)filtro='t';const d=DISENO.dia(T),todo=filtro=='t'&&!q;
+  DISENO.corte(filtro,cu);document.body.dataset.g=G[filtro]?filtro:d?.g||'c';$('#npe').textContent=T.filter(s=>conFoto(s)&&toca(s)).length||'';
+  $('#mas').innerHTML=`${filtro!='t'?`<button data-f="t">Ver todas (${cu.t})</button>`:''}${cu.o?`<button data-f="o" aria-pressed="${filtro=='o'}">Con dudas (${cu.o})</button>`:''}`;
+  $('#dia').hidden=!todo||!d;if(todo&&d)DISENO.pintaDia(d,portada(d));
   const L=T.filter(s=>(filtro=='t'||filtro==s.g||filtro=='o'&&s.rev)&&(!q||norm([s.n,s.c,s.f,s.o,s.nota,s.rec].join(' ')).includes(q)));
-  $('#rej').innerHTML=L.map(s=>{const p=esDib(s.id)?CIELO.dibujo(s.id)[0]?.u:F[s.id]?.general?.[0]?.u||mapaDe(s);return`<button class="fi" data-id="${esc(s.id)}"><div class="fo">${p?`<img loading="lazy" src="${esc(p)}" alt="">`:''}${s.rev?'<b>Con dudas</b>':''}</div><strong>${esc(s.c.split(',')[0])}</strong><span class="${esBio(s)?'sci':'sub'}">${esc(s.n)}</span></button>`}).join('')||`<p>${T.length?'Ninguna especie coincide con la búsqueda.':DATOS.hay()?'El cuaderno está vacío. Añada una especie.':'Este navegador aún no está conectado al cuaderno. Si ya lo ve en otro navegador, pulse allí «Copias y conexión» y «Conectar otro dispositivo», al final de la página, copie el enlace y péguelo aquí.'}</p>`+(DATOS.hay()?'':'<label>Enlace personal<input id="pega" autocomplete="off"></label>');
+  let h=DISENO.ORDEN.map(g=>{const M=L.filter(s=>s.g==g);return M.length?`<section class="zo${todo&&M.length>8?' tira':''}" data-g="${g}"><header><h2>${G[g]}</h2><span>${M.length}</span>${todo&&M.length>8?`<button data-ir="${g}" aria-label="Ver todo: ${G[g]}">Ver todo</button>`:''}</header><div class="re">${M.map(tarjeta).join('')}</div></section>`:''}).join('');
+  const V=todo&&T.length?DISENO.ORDEN.filter(g=>!cu[g]&&CATALOGO.some(x=>x.g==g)):[];
+  if(V.length)h+=`<div id="vac">${V.map(g=>`<button data-ir="${g}" data-g="${g}"><strong>${G[g]}</strong>Elegir entre ${CATALOGO.filter(x=>x.g==g).length} del catálogo</button>`).join('')}</div>`;
+  h=h||`<p>${T.length?(G[filtro]&&!q?'Todavía no tiene fichas de este grupo.':'Ninguna ficha coincide con la búsqueda.'):DATOS.hay()?'El cuaderno está vacío. Añada la primera ficha.':'Este navegador aún no está conectado al cuaderno. Si ya lo ve en otro navegador, pulse allí «Copias y conexión» y «Conectar otro dispositivo», al final de la página, copie el enlace y péguelo aquí.'}</p>`+(DATOS.hay()?'':'<label>Enlace personal<input id="pega" autocomplete="off"></label>');
+  if(h!=ult||lim!=filtro){const X={};if(lim==filtro)document.querySelectorAll('#rej .tira').forEach(z=>X[z.dataset.g]=z.querySelector('.re').scrollLeft);$('#rej').innerHTML=ult=h;lim=filtro;for(const g in X){const z=$(`#rej .tira[data-g=${g}] .re`);if(z)z.scrollLeft=X[g]}}
   CAMPO.catalogo(DATOS.hay()&&[...GEO,'c'].includes(filtro)?filtro:'',q);
 }
+function filtra(f){
+  if($('#zf').hidden)CAMPO.vista('f');const n=()=>{filtro=f==filtro&&G[f]?'t':f;$('#bus').value='';pinta()};
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(n).finished.catch(()=>{}).then(baja);else{n();baja()}
+}
+// En el móvil el corte ocupa casi toda la pantalla: al elegir grupo se baja hasta sus fichas.
+const baja=()=>{if(innerWidth<900&&filtro!='t')$('#zf').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const cab=t=>`<div class="cab"><strong>${t}</strong><button data-x>Cerrar</button></div>`;
-const abre=(d,h)=>{d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0};
+const abre=(d,h,g)=>{g=({dcl:'c',dcu:'f'})[d.id]||g;if(g)d.dataset.g=g;else delete d.dataset.g;d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0};
 let actual=0;
 function ficha(id){
   const s=todas().find(x=>x.id==id);if(!s)return;actual=id;
   const mias=CAMPO.de(id),org=[...(mias.some(o=>o.fotos)?['mias']:[]),...(esBio(s)&&s.g!='a'?['general','flor','fruto','hoja']:['general'])],cat=CAT[id];
-  abre($('#dfi'),cab(G[s.g])+`<div class="cu"><div><h2>${esc(s.c)}</h2><p><${esBio(s)?'i':'span'} style="font-size:22px">${esc(s.n)}</${esBio(s)?'i':'span'}></p><p style="color:var(--mut)">${esc([s.f,s.o].filter(Boolean).join('. '))}</p></div>
+  abre($('#dfi'),cab(G[s.g])+`<div class="cu"><div class="tz"><h2>${esc(s.c)}</h2><p class="n"><${esBio(s)?'i':'span'}>${esc(s.n)}</${esBio(s)?'i':'span'}></p><p>${esc([s.f,s.o].filter(Boolean).join('. '))}</p></div>
   <div class="tabs">${org.length>1?org.map(k=>`<button data-o="${k}" aria-pressed="${k==org[0]}">${ORG[k]}</button>`).join(''):''}</div><div class="gal" tabindex="0" aria-label="Fotografías"></div>
   <div class="dos">${s.rec?`<section><h3>${s.id[0]=='l'?'Interés':'Cómo reconocerla'}</h3><p>${esc(s.rec)}</p></section>`:''}${s.cur?`<section><h3>${s.id[0]=='l'?'Descripción':'Curiosidad'}</h3><p>${esc(s.cur)}</p></section>`:''}</div>
   ${s.rev?`<section class="rev"><h3>Observación sobre la nota</h3><p>${esc(s.rev)}</p><button data-rv style="margin-top:10px">Marcar como revisada</button></section>`:''}
   <section><h3>Mi nota</h3><p class="nota">${esc(s.nota)||'Sin nota.'}</p><div class="fila" style="margin-top:8px"><button data-ed>Editar ficha</button>${esBio(s)?'<button data-cam>Cambiar de especie</button>':''}${s.g=='c'&&(CAT[s.id]||esDib(s.id))?`<button class="pri" data-cielo="${esc(s.id)}">Ver en el cielo</button>`:''}${s.g=='f'&&s.xy?`<button data-cumbre="${esc(s.xy)}">Ver el horizonte desde aquí</button>`:''}</div></section>
   <section><h3>Mis observaciones</h3>${CAMPO.lista(mias)||'<p>Todavía no ha anotado ninguna.</p>'}<button class="pri" data-anota style="margin-top:8px">Anotar observación</button></section>
   <section id="mes"></section>
-  <div class="fila">${esBio(s)?`<a href="https://www.inaturalist.org/taxa/${+s.id}" target="_blank" rel="noopener">Ver en iNaturalist</a><a href="https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(s.n)}" target="_blank" rel="noopener">Ver en Wikipedia</a>`:esDib(s.id)?`<a href="https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(s.c.split(',')[0]+(s.id[0]=='c'?' constelación':s.id[0]=='s'?' estrella':''))}" target="_blank" rel="noopener">Ver en Wikipedia</a>`:s.id[0]=='n'?`<a href="https://www.openstreetmap.org/node/${esc(s.id.slice(2))}" target="_blank" rel="noopener">Ver en OpenStreetMap</a>`:/^Q/.test(s.id)?`<a href="https://www.wikidata.org/wiki/Special:GoToLinkedPage/eswiki/${esc(s.id)}" target="_blank" rel="noopener">Ver en Wikipedia</a>`:''}${/^https:\/\//.test(s.web||'')?`<a href="${esc(s.web)}" target="_blank" rel="noopener">Ver en el IGME</a>`:''}<button data-del>Quitar del cuaderno</button></div></div>`);
+  <div class="fila">${esBio(s)?`<a href="https://www.inaturalist.org/taxa/${+s.id}" target="_blank" rel="noopener">Ver en iNaturalist</a><a href="https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(s.n)}" target="_blank" rel="noopener">Ver en Wikipedia</a>`:esDib(s.id)?`<a href="https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(s.c.split(',')[0]+(s.id[0]=='c'?' constelación':s.id[0]=='s'?' estrella':''))}" target="_blank" rel="noopener">Ver en Wikipedia</a>`:s.id[0]=='n'?`<a href="https://www.openstreetmap.org/node/${esc(s.id.slice(2))}" target="_blank" rel="noopener">Ver en OpenStreetMap</a>`:/^Q/.test(s.id)?`<a href="https://www.wikidata.org/wiki/Special:GoToLinkedPage/eswiki/${esc(s.id)}" target="_blank" rel="noopener">Ver en Wikipedia</a>`:''}${/^https:\/\//.test(s.web||'')?`<a href="${esc(s.web)}" target="_blank" rel="noopener">Ver en el IGME</a>`:''}<button data-del>Quitar del cuaderno</button></div></div>`,s.g);
   galeria(org[0]);if(esBio(s))meses(id);
 }
 let turno=0;
@@ -97,7 +113,7 @@ const baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i
 let Q=null;
 function menu(){
   const T=todas().filter(conFoto),n=T.filter(toca).length,d=T.filter(s=>(+s.caja||0)>=4).length;
-  abre($('#dq'),cab('Repasar')+`<div class="cu"><div><h2>${n} ${n==1?'especie pendiente':'especies pendientes'} hoy</h2><p>${d} de ${T.length} ya consolidadas. Cada acierto espacia el siguiente repaso: 1, 3, 7, 16 y 35 días.</p></div>
+  abre($('#dq'),cab('Repasar')+`<div class="cu"><div><h2>${n} ${n==1?'ficha pendiente':'fichas pendientes'} hoy</h2><p>${d} de ${T.length} ya consolidadas. Cada acierto espacia el siguiente repaso: 1, 3, 7, 16 y 35 días.</p></div>
   <div class="dos"><label>Qué repasar<select id="qg"><option value="t">Todo</option><option value="bio">Plantas y animales</option><option value="geo">Geología</option>${Object.entries(G).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
   <label>Cómo<select id="qm"><option value="o">Elegir entre cuatro</option><option value="p">Pensar y comprobar</option></select></label></div><button class="pri" data-ini>Empezar</button><p id="qv" role="status"></p></div>`);
 }
@@ -199,8 +215,8 @@ $('#dn').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const
     const x=deFoto&&$('#aob')?.checked?deFoto:null;deFoto=null;nueva=null;DATOS.pon(s);if(viejo&&viejo!=s.id)DATOS.quita(viejo);viejo=null;$('#dn').close();pinta();if(x)CAMPO.anota({ficha:s.id,foto:x});else ficha(s.id);portadas()}};
 $('#dn').onclose=()=>{nueva=null;nb++};
 document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))e.target.closest('dialog').close()});
-$('#rej').onclick=e=>{const b=e.target.closest('[data-id]');if(b)ficha(b.dataset.id)};
-$('#filtros').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;pinta()}};
+$('#rej').onclick=e=>{const i=e.target.closest('[data-ir]'),b=e.target.closest('[data-id]');if(i){filtra(i.dataset.ir);if(innerWidth>=900)scrollTo(0,0)}if(b)ficha(b.dataset.id)};
+$('#filtros').onclick=$('#mas').onclick=e=>{const b=e.target.closest('[data-f]');if(b)filtra(b.dataset.f)};$('#dia').onclick=e=>{const b=e.target.closest('[data-hoy]');if(b)ficha(b.dataset.hoy)};
 $('#bus').oninput=pinta;$('#brep').onclick=menu;$('#bnue').onclick=()=>alta();$('#bide').onclick=identifica;
 $('#rej').oninput=e=>{if(e.target.id=='pega'&&DATOS.conecta(e.target.value))arranca()};
 $('#bexp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,especies:DATOS.todas(),observaciones:DATOS.obs.todas()},null,1)],{type:'application/json'}));a.download='cuaderno-campo-copia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};

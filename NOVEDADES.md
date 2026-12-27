@@ -1,5 +1,12 @@
 # Novedades
 
+## 27/12/2026 · Ahora se llama Natureza
+- Nombre, icono y diseño nuevos. La portada es un corte del terreno, del cielo a los minerales: toque una capa para ver su grupo.
+- El color cambia con el grupo, y el cielo de la portada, con la hora.
+- Ficha del día, con foto grande.
+- Navegación al pie en el móvil y herramientas con dibujo.
+- Fuentes, copias y conexión, plegadas al final.
+
 ## 26/12/2026 · Cumbres del horizonte
 - Botón «Cumbres»: dibuja el horizonte y pone nombre a las montañas que se ven, con altitud, distancia y dirección.
 - Se puede apuntar con el móvil, superponer la cámara, subir sobre el suelo o mirar desde otra cima.

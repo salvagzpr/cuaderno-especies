@@ -73,7 +73,7 @@ async function catalogo(g,q){
 }
 async function ver(id){
   if(DATOS.una(id)){document.querySelectorAll('dialog[open]').forEach(d=>d.close());return APP.ficha(id)}
-  const x=APP.CAT[id];APP.abre($('#dn'),APP.cab('Catálogo')+`<div class="cu"><div><h2>${esc(x.c)}</h2><p style="font-size:20px">${esc(x.n)}</p><p style="color:var(--mut)">${esc(x.o)}</p></div><div class="gal" tabindex="0" aria-label="Fotografías"></div><div class="dos">${x.rec?`<section><h3>Cómo reconocerla</h3><p>${esc(x.rec)}</p></section>`:''}${x.cur?`<section><h3>Curiosidad</h3><p>${esc(x.cur)}</p></section>`:''}</div>${x.g=='c'?`<button data-cielo="${esc(id)}">Ver en el cielo</button>`:''}<button class="pri" data-mete="${id}">Añadir a mi cuaderno</button></div>`);
+  const x=APP.CAT[id];APP.abre($('#dn'),APP.cab('Catálogo')+`<div class="cu"><div class="tz"><h2>${esc(x.c)}</h2><p class="n">${esc(x.n)}</p><p>${esc(x.o)}</p></div><div class="gal" tabindex="0" aria-label="Fotografías"></div><div class="dos">${x.rec?`<section><h3>Cómo reconocerla</h3><p>${esc(x.rec)}</p></section>`:''}${x.cur?`<section><h3>Curiosidad</h3><p>${esc(x.cur)}</p></section>`:''}</div>${x.g=='c'?`<button data-cielo="${esc(id)}">Ver en el cielo</button>`:''}<button class="pri" data-mete="${id}">Añadir a mi cuaderno</button></div>`,x.g);
   const p=await APP.fotos(id,'general').catch(()=>[]),g=$('#dn .gal');if(g)g.innerHTML=p.map(y=>`<figure><img src="${esc(y.u)}" alt=""><figcaption>${esc(y.a)}</figcaption></figure>`).join('')||'<p>No se han podido cargar las fotos.</p>';
 }
 const mete=id=>{const{g,c,n,o,rec,cur}=APP.CAT[id];DATOS.pon({id,g,c,n,o,rec,cur,nota:'',alta:fechaDe(new Date)});APP.pinta();APP.portadas()};
@@ -169,14 +169,14 @@ async function eligeMapa(){
     m.on('click',v=>{const q=v.latlng.wrap();N.lat=q.lat.toFixed(6);N.lng=q.lng.toFixed(6);N.prec='';N.pos='fija';ponXY();if(k)k.setLatLng(q);else k=L.circleMarker(q,{radius:9,color:'#5a3da8',fillOpacity:.6}).addTo(m)})}catch{e.hidden=true;$('#opo').textContent='No se ha podido cargar el mapa. Escriba las coordenadas.'}
 }
 let vis='f',firma='';
-function vista(v){vis=v;$('#vf').setAttribute('aria-pressed',v=='f');$('#vs').setAttribute('aria-pressed',v=='s');$('#zf').hidden=$('#rej').hidden=v!='f';$('#sal').hidden=v!='s';if(v=='f')APP.pinta();else{$('#catg').hidden=true;firma='';pinta()}}
+function vista(v){vis=v;$('#vf').setAttribute('aria-pressed',v=='f');$('#vs').setAttribute('aria-pressed',v=='s');$('#zf').hidden=$('#rej').hidden=v!='f';$('#sal').hidden=v!='s';if(v=='f')APP.pinta();else{$('#catg').hidden=true;firma='';pinta()}if(v=='f'&&scrollY>200)scrollTo(0,0)}
 async function pinta(){
   if(vis!='s')return;const T=O.todas().sort(orden),fi=JSON.stringify(T);if(fi==firma)return;firma=fi;const z=$('#sal');if(mapa){mapa.remove();mapa=null}
   if(!T.length){z.innerHTML='<h2>Salidas de campo</h2><p>Aún no hay observaciones. Pulse «Anotar» para guardar la primera, con foto, lugar y nota.</p>';return}
   const H=new Map;for(const o of T){const k=(o.fecha||'')+'|'+(o.salida||'');if(!H.has(k))H.set(k,[]);H.get(k).push(o)}const P=T.filter(o=>o.lat);
   z.innerHTML=(P.length?'<div class="map" id="mp" style="height:min(56vh,440px);margin-bottom:14px"></div>':'')+`<div class="fila" style="margin-bottom:10px"><button id="bgj">Exportar a QGIS (GeoJSON)</button></div>`+[...H].map(([k,L])=>{const[f,s]=k.split('|');return`<section style="margin-top:26px"><h2>${esc(s||L[0].lugar||'Observaciones')}</h2><p>${esc(legible(f))}. ${L.length} ${L.length==1?'observación':'observaciones'}</p>${L.map(o=>tarjeta(o,true)).join('')}</section>`}).join('');
   cargaFotos();$('#bgj').onclick=exporta;
-  if(P.length)try{const m=await creaMapa($('#mp'),[+P[0].lat,+P[0].lng],13);if(!$('#mp')?.contains(m.getPanes().mapPane)){m.remove();return}mapa=m;const C={h:'#2f8f4e',l:'#1d5a36',a:'#c2541b',r:'#6b6f78',m:'#8a3fc0',f:'#a8761d'};
+  if(P.length)try{const m=await creaMapa($('#mp'),[+P[0].lat,+P[0].lng],13);if(!$('#mp')?.contains(m.getPanes().mapPane)){m.remove();return}mapa=m;const C={h:'#f0c02c',l:'#1f6a4d',a:'#c23a4f',r:'#8a5a3c',m:'#0d6f78',f:'#4f5f86'};
     for(const o of P){const s=DATOS.una(o.ficha),e=document.createElement('div');e.textContent=(s?s.c.split(',')[0]:o.nombre||'Por identificar')+', '+(o.fecha||'');L.circleMarker([+o.lat,+o.lng],{radius:8,weight:2,color:'#fff',fillColor:C[s?.g]||'#333',fillOpacity:.95}).bindPopup(e).addTo(m)}
     if(P.length>1)m.fitBounds(P.map(o=>[+o.lat,+o.lng]),{padding:[30,30],maxZoom:15,animate:false})}catch{if($('#mp'))$('#mp').textContent='No se ha podido cargar el mapa.'}
 }
@@ -207,5 +207,5 @@ $('#dc').onclose=()=>{N=null;vez++;quitaMapaF()};
 $('#baqui').onclick=()=>aqui();$('#bclave').onclick=clave;$('#bobs').onclick=()=>anota();$('#vf').onclick=()=>vista('f');$('#vs').onclick=()=>vista('s');
 // Estrella con nombre que no está en el catálogo comentado.
 function estrella(id){const n=NOMB[id.slice(2)];if(!n)return;const c=CONS.find(c=>c[0]==n[2]);DATOS.pon({id,g:'c',c:n[0],n:'Estrella. '+(n[1]?n[1]+' ':'')+(c?c[3]:''),nota:'',alta:fechaDe(new Date)});APP.pinta();APP.ficha(id)}
-return{ver,estrella,coord,creaMapa,de:deFicha,fotosDe,lista,catalogo,altaGeo,anota,pinta,geologia,lugares}
+return{ver,estrella,coord,creaMapa,de:deFicha,fotosDe,lista,catalogo,altaGeo,anota,pinta,geologia,lugares,vista}
 })();

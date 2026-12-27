@@ -1,8 +1,8 @@
-# Cuaderno de campo
+# Natureza
 
 > Normas comunes de los proyectos personales: leer antes el CLAUDE.md de salvagzpr/ops (privado). Si hay conflicto, prevalecen las de este archivo.
 
-Nació como «Cuaderno de especies»; el repositorio, la dirección y las claves `cuaderno-*` conservan ese nombre para no romper enlaces. Lo más importante para el autor es la imagen. Todo se da de alta, se cambia y se borra desde la aplicación.
+Nació como «Cuaderno de especies» y fue «Cuaderno de campo» hasta el 27/12/2026; el repositorio, la dirección y las claves `cuaderno-*` conservan ese nombre para no romper enlaces. Lo más importante para el autor es la imagen. Todo se da de alta, se cambia y se borra desde la aplicación.
 
 ## Normas de obligado cumplimiento
 
@@ -14,7 +14,7 @@ Nació como «Cuaderno de especies»; el repositorio, la dirección y las claves
 - No presentar como segura una identificación: el mapa geológico describe la zona, no la muestra, y la clave solo compara con el catálogo.
 - Si cambia `script/Codigo.gs`: pegarlo en la hoja (Extensiones, Apps Script), ejecutar `preparar` si hay columnas nuevas y publicar una versión nueva sobre la misma implementación. Una implementación nueva cambia la dirección y rompe los enlaces.
 - Publicar primero el script y después la página.
-- Al cambiar un `.js`, subir el número `?v=` de todos en `index.html`.
+- Al cambiar un `.js` o `estilo.css`, subir el número `?v=` de todos en `index.html`.
 - Antes de publicar, pasar las pruebas de `docs/pruebas.md`.
 - Actualizar estos `.md` con cada cambio, sin esperar a que se pida.
 
@@ -27,6 +27,7 @@ Nació como «Cuaderno de especies»; el repositorio, la dirección y las claves
 ## Índice
 
 - `docs/funcionamiento.md`: archivos, fichas, identificación, repaso, guardado y seguridad.
+- `docs/diseno.md`: identidad, color por grupos, formatos y navegación.
 - `docs/geologia.md`: catálogo, clave guiada y consulta de mapas.
 - `docs/cielo.md`: mapa estelar, datos, sensores y recorridos.
 - `docs/cumbres.md`: horizonte con nombres, relieve, cámara y uso sin cobertura.

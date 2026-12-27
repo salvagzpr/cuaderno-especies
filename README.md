@@ -1,4 +1,4 @@
-# Cuaderno de campo
+# Natureza
 
 Aplicación personal para identificar, anotar y repasar plantas, animales, rocas, minerales, formaciones geológicas, constelaciones y estrellas. Página: https://salvagzpr.github.io/cuaderno-especies/
 
