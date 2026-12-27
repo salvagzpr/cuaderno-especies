@@ -19,7 +19,7 @@ def ph(i,l='cc-by'): return dict(id=i,license_code=l,url=f'https://inaturalist-o
 def h(r):
     u=urlparse(r.request.url)
     if 'amazonaws' in u.netloc and 'elevation-tiles' not in u.path:
-        assert '/medium.' in u.path or '/square.' in u.path
+        assert any(k in u.path for k in ('/medium.','/square.','/large.'))
         n=int(u.path.split('/')[2])%360
         return r.fulfill(content_type='image/svg+xml',body=f'<svg xmlns="http://www.w3.org/2000/svg" width="500" height="400"><rect width="500" height="400" fill="hsl({n} 45% 55%)"/></svg>')
     if 'wikipedia' in u.netloc: j=dict(query=dict(pages={'1':dict(extract='Ave zancuda. Muy blanca. Resto')}))

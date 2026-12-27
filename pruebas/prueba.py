@@ -109,8 +109,8 @@ with P() as p:
     m.click('#ares button');m.wait_for_selector('#aob');m.click('[data-ok]');m.wait_for_selector('#opf img');m.fill('#ono','En el campanario');m.wait_for_function("document.querySelector('#oxy').value") if False else None;m.fill('#oxy','37.95, -5.61');m.dispatch_event('#oxy','change');m.click('[data-ogu]');m.wait_for_timeout(2500);o=list(OB.values())[0];assert BD['4937']['g']=='a' and o['ficha']=='4937' and o['lat']=='37.95' and 'Calizas' in o['geo'] and o['fotos'] in FO,o;m.click('#vf')
     m.click('#bide');m.wait_for_selector('#ff',state='attached');FALLO[0]=True;m.set_input_files('#fc',F);m.wait_for_selector('#ren');FALLO[0]=False
     m.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://app.test');m.evaluate('t=>navigator.clipboard.writeText(t)',jwt(86400));m.evaluate("dispatchEvent(new Event('focus'))");m.wait_for_selector('#ff',state='attached')
-    m.click('#dn [data-x]');m.click('footer summary');m.click('#bqr');m.click('[data-cop]');m.wait_for_function("document.querySelector('#cm').textContent.startsWith('Copiado')");copia=m.evaluate('navigator.clipboard.readText()')
+    m.click('#dn [data-x]');m.click('footer summary:has-text("Copias")');m.click('#bqr');m.click('[data-cop]');m.wait_for_function("document.querySelector('#cm').textContent.startsWith('Copiado')");copia=m.evaluate('navigator.clipboard.readText()')
     otro=pag(380);otro.goto('https://app.test/');otro.fill('#pega',copia);otro.wait_for_selector('.fi');assert otro.locator('.fi').count()==len(BD)
     CAMPO(pag,L,b)
-    g.reload();g.wait_for_timeout(500);g.click('footer summary');g.click('#bqr');assert g.locator('#qr svg').count()==1
+    g.reload();g.wait_for_timeout(500);g.click('footer summary:has-text("Copias")');g.click('#bqr');assert g.locator('#qr svg').count()==1
     assert not ERR,ERR;print('correcto')
