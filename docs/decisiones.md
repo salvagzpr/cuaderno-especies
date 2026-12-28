@@ -17,6 +17,7 @@
 - 26/12/2026. Descartados `overpass.kumi.systems` (error 504) y la copia europea de Terrain Tiles (sus imágenes no se pudieron leer desde la página).
 - 27/12/2026. Petición de Salvador: nombre Natureza, logotipo que no sea solo un brote, sin verde fijo, pie plegado y un diseño menos genérico. Ver `diseno.md`. Se mantienen repositorio, dirección, claves `cuaderno-*` y menú «Cuaderno» de la hoja para no romper enlaces ni volver a publicar el script.
 - 28/12/2026. El icono lleva `?v=`: al cambiar el dibujo sin cambiar la dirección, el móvil podía no detectarlo.
+- 28/12/2026. Enlace personal con la página ya abierta: solo cambia lo que va tras #, no hay carga y no se recogía. `datos.js` recarga al recibirlo (`hashchange`) y cuando otra ventana se conecta por primera vez (`storage`). Mismo patrón que Wishlist.
 
 # Pendientes
 
