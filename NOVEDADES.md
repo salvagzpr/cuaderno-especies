@@ -1,5 +1,8 @@
 # Novedades
 
+## 28/12/2026 · Renovación del icono
+- El icono usa una dirección nueva para que el móvil lo renueve. El dibujo no cambia.
+
 ## 27/12/2026 · Ahora se llama Natureza
 - Nombre, icono y diseño nuevos. La portada es un corte del terreno, del cielo a los minerales: toque una capa para ver su grupo.
 - El color cambia con el grupo, y el cielo de la portada, con la hora.
