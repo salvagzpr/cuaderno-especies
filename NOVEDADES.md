@@ -1,5 +1,8 @@
 # Novedades
 
+## 28/12/2026 · El enlace personal conecta siempre
+- Abrir el enlace personal con la aplicación ya abierta no la conectaba. Ahora sí.
+
 ## 28/12/2026 · Renovación del icono
 - El icono usa una dirección nueva para que el móvil lo renueve. El dibujo no cambia.
 

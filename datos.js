@@ -39,3 +39,6 @@ return{
   envia,pendientes:pend}
 })();
 addEventListener('online',()=>DATOS.envia());
+// Con la página ya abierta, el enlace personal solo cambia lo que va tras #: se recarga para recogerlo. Otra ventana sin conectar se recarga al conectarse una.
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#enlace='))location.reload()});
+addEventListener('storage',e=>{if(e.key=='cuaderno-enlace'&&!e.oldValue&&e.newValue)location.reload()});
