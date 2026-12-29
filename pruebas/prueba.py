@@ -75,7 +75,7 @@ def CAMPO(pag,L,b):
     n.click('[data-rge]');n.wait_for_selector('#rex .ob');assert 'Calizas' in n.inner_text('#rex')
     with n.expect_download() as d:n.click('[data-rgx]')
     d.value.save_as('/tmp/r.gpx');import xml.dom.minidom as X;g=X.parse('/tmp/r.gpx');assert len(g.getElementsByTagName('trkpt'))==2 and len(g.getElementsByTagName('ele'))==2
-    n.click('#rgm');n.wait_for_selector('[data-rmb]',timeout=60000);u=n.evaluate("SENDAS._.urls(SENDAS._.ruta()).length");assert n.evaluate("caches.open('cuaderno-mapas').then(c=>c.keys()).then(k=>k.length)")==u and 60<u<400,u
+    n.click('#rgm');n.wait_for_selector('[data-rmb]',timeout=60000);u=n.evaluate("SENDAS._.urls(SENDAS._.ruta()).length");assert n.evaluate("caches.open('cuaderno-mapas').then(c=>c.keys()).then(k=>k.length)")==u and 60<u<400,u;y=n.evaluate("caches.open('cuaderno-mapas').then(async c=>{let s=0;for(const k of await c.keys()){const b=await(await c.match(k)).blob();s+=b.size}return s})");assert list(n.evaluate("JSON.parse(localStorage['cuaderno-mapas-rutas'])").values())[0]['by']==y,y
     k0=len(TE);n.click('#dru [data-ri]');n.wait_for_selector('.ru .si svg');assert '<img' in n.inner_text('.ru strong');n.screenshot(path='/tmp/rutas.png');n.click('[data-rv]');n.wait_for_function("document.querySelector('#rda')?.innerText.includes('Sube')");n.wait_for_timeout(700);assert len(TE)==k0,TE[k0:]
     n.click('#rsi');n.wait_for_selector('#rse:not([hidden])');assert 'de la ruta' in n.inner_text('#rse');n.click('#rsi');assert n.locator('#rse').is_hidden()
     n.click('[data-rmb]');n.wait_for_selector('#rgm');assert n.evaluate("caches.open('cuaderno-mapas').then(c=>c.keys()).then(k=>k.length)")==0
