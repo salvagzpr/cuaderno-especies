@@ -1,5 +1,11 @@
 # Novedades
 
+## 29/12/2026 · Puntos con notas y fotos, y rutas preparadas en casa
+- Los puntos del archivo se ven en el mapa, numerados, con su nota y sus fotos. También hay una lista por orden de paso.
+- Admite KMZ. Para traer las fotos de Wikiloc, descargue allí el archivo de Google Earth (KML).
+- Un solo botón deja la ruta lista antes de salir, y la lista de rutas indica cuáles funcionan sin cobertura.
+- Se puede guardar más mapa alrededor de la ruta: 600 m, 2 km o 5 km a cada lado.
+
 ## 29/12/2026 · Rutas y mapas
 - Abra un GPX o KML y véalo sobre el mapa topográfico oficial, con curvas de nivel, perfil, desnivel y tiempo estimado.
 - Busque senderos señalizados cerca de un lugar y descargue su GPX.
