@@ -1,6 +1,6 @@
 # Funcionamiento
 
-- `index.html`: estructura. `estilo.css` y `diseno.js`: aspecto (ver `diseno.md`). `datos.js`: conexión con la hoja y fotos propias. `geologia.js` y `cielo-datos.js`: catálogos. `app.js`: fichas, repaso, identificación y altas. `campo.js`: geología, clave y observaciones. `cielo.js`: mapa estelar. `cumbres.js`: horizonte. `sw.js`: apertura sin cobertura. Se cargan en ese orden.
+- `index.html`: estructura. `estilo.css` y `diseno.js`: aspecto (ver `diseno.md`). `datos.js`: conexión con la hoja y fotos propias. `geologia.js` y `cielo-datos.js`: catálogos. `app.js`: fichas, repaso, identificación y altas. `campo.js`: geología, clave y observaciones. `cielo.js`: mapa estelar. `cumbres.js`: horizonte. `rutas.js`: rutas y mapas. `sw.js`: apertura sin cobertura. Se cargan en ese orden.
 - **Grupos:** h herbáceas, l árboles y arbustos, a animales, r rocas, m minerales, f formaciones, c cielo.
 - **Identificadores:** número = taxón de iNaturalist; `Q…` = elemento de Wikidata; `ui-`, `ub-`, `um-` = unidad geológica de IGME, BRGM o Macrostrat; `l…` = lugar del inventario del IGME; `c-`, `s-`, `k-` = constelación, estrella (HIP) o asterismo; `n-…` = cumbre de OpenStreetMap.
 - **Fotos:** API de iNaturalist (`taxa`, `observations`). Flor, fruto y hoja salen de las anotaciones 12/13, 12/14 y 36/38. Los meses, del histograma de España (`place_id=6774`), con un mínimo de 20 observaciones.

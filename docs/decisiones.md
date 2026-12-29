@@ -18,8 +18,12 @@
 - 27/12/2026. Petición de Salvador: nombre Natureza, logotipo que no sea solo un brote, sin verde fijo, pie plegado y un diseño menos genérico. Ver `diseno.md`. Se mantienen repositorio, dirección, claves `cuaderno-*` y menú «Cuaderno» de la hoja para no romper enlaces ni volver a publicar el script.
 - 28/12/2026. El icono lleva `?v=`: al cambiar el dibujo sin cambiar la dirección, el móvil podía no detectarlo.
 - 28/12/2026. Enlace personal con la página ya abierta: solo cambia lo que va tras #, no hay carga y no se recogía. `datos.js` recarga al recibirlo (`hashchange`) y cuando otra ventana se conecta por primera vez (`storage`). Mismo patrón que Wishlist.
+- 29/12/2026. Rutas: Salvador pidió funciones de Wikiloc y sustituir su lector de mapas, que ocupaba mucha memoria. Descartado leer Wikiloc con un programa (lo prohíben sus condiciones). Se usan servicios oficiales en línea y se guarda solo la franja de cada ruta.
+- 29/12/2026. Las rutas se guardan en las pestañas existentes para no volver a publicar el script.
 
 # Pendientes
+
+- Rutas: probar en el móvil el seguimiento, los mapas sin cobertura y compartir un GPX con Natureza.
 
 - Probar en el teléfono: cámara, ubicación, brújula, mapa del cielo y cumbres con la cámara.
 - A partir del 24/02/2027 (60 días de la cuenta, creada el 26/12/2026) y con 10 identificaciones útiles en los 30 días previos, requisitos tomados de un proyecto ajeno y por confirmar en iNaturalist: registrar la aplicación en `inaturalist.org/oauth/applications` y renovar con un solo botón.
