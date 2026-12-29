@@ -26,6 +26,9 @@ def tif(a0,a1,b0,b1):
 def ph(i,l='cc-by'): return dict(id=i,license_code=l,url=f'https://inaturalist-open-data.s3.amazonaws.com/photos/{i}/square.jpg',attribution='(c) Autor, some rights reserved (CC BY)')
 def h(r):
     u=urlparse(r.request.url)
+    if 'wklcdn' in u.netloc:
+        from PIL import Image
+        TE.append(r.request.url);o=io.BytesIO();Image.new('RGB',(75,75) if '_tn' in u.path else (700,460),(40,120,190)).save(o,'JPEG');return r.fulfill(content_type='image/jpeg',body=o.getvalue(),headers={'access-control-allow-origin':'*'})
     if 'wcs-inspire' in u.path:
         q=parse_qs(u.query);(a0,a1),(b0,b1)=[[float(v) for v in s[s.index('(')+1:-1].split(',')] for s in q['subset']];MD.append(q['coverageid'][0])
         if a0>43.9: return r.fulfill(status=400,body='fuera',headers={'access-control-allow-origin':'*'})
