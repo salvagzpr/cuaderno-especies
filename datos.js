@@ -24,6 +24,8 @@ const foto={
   async lee(id){const x=await bdx('readonly',s=>s.get(id)).catch(()=>null);if(x)return x.p==2?'':x.b;if(!E)return'';const b=await pide('foto',{id});if(b)bdx('readwrite',s=>s.put({id,b,p:0})).catch(()=>{});return b},
   async quita(id){await bdx('readwrite',s=>s.put({id,b:'',p:2}));fotosPend.add(id);luego(900)}};
 async function enviaFotos(){await pendientesF;for(const id of [...fotosPend]){const x=await bdx('readonly',s=>s.get(id));if(x?.p==1){await pide('foto',{id,b:x.b});await bdx('readwrite',s=>s.put({...x,p:0}))}else if(x?.p==2){await pide('foto',{id,b:''});await bdx('readwrite',s=>s.delete(id))}fotosPend.delete(id)}}
+// Las rutas comparten pestaña con las observaciones: se distinguen por el identificador «r-…».
+const esR=o=>/^r-/.test(o.id),obs={...O,todas:()=>O.todas().filter(o=>!esR(o))};
 const pend=()=>S.pend()+O.pend()+fotosPend.size;
 const estado=e=>avisa(e?(e.message=='clave'?'El enlace personal ya no es válido.':pend()?'Cambios guardados en este dispositivo, pendientes de enviar a la hoja.':'Sin conexión con la hoja. Se muestran los últimos datos.'):'');
 async function envia(){
@@ -31,7 +33,7 @@ async function envia(){
   try{await S.envia();await O.envia();await enviaFotos()}catch(e){err=e;temp=setTimeout(envia,30000)}
   enviando=false;estado(err)}
 return{
-  hay:()=>!!E,todas:S.todas,una:S.una,pon:S.pon,quita:S.quita,obs:O,foto,
+  hay:()=>!!E,todas:S.todas,una:S.una,pon:S.pon,quita:S.quita,obs,rutas:()=>O.todas().filter(esR),foto,
   enlace:()=>E?location.origin+location.pathname+'#enlace='+encodeURIComponent(E.u+'|'+E.k):'',
   conecta(t){const n=lee(t);if(!n)return false;P('cuaderno-enlace',E=n);return true},
   al(f){avisa=f},

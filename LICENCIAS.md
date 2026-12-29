@@ -22,6 +22,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 - Terrain Tiles, Mapzen/Tilezen en AWS Open Data. Reúne varias fuentes, entre ellas SRTM y EU-DEM, producido con fondos de la Unión Europea (Copernicus). Atribución completa: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 - Cumbres: © colaboradores de OpenStreetMap, ODbL 1.0.
 
+## Rutas y mapas (consultados en línea, no incluidos)
+
+- Mapa topográfico (MTN), MDT y ortofoto PNOA: © Instituto Geográfico Nacional de España, CC BY 4.0.
+- Plan IGN, curvas de nivel, RGE ALTI y ortofoto: © IGN-F/Géoplateforme.
+- OpenTopoMap: CC BY-SA, con datos de OpenStreetMap y SRTM.
+- Senderos (Overpass) y lugares (Nominatim): © colaboradores de OpenStreetMap, ODbL 1.0.
+
 ## Bibliotecas cargadas desde CDN
 
 - Astronomy Engine 2.1.19, Don Cross, MIT.

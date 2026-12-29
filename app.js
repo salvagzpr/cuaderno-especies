@@ -72,7 +72,7 @@ function filtra(f){
 // En el móvil el corte ocupa casi toda la pantalla: al elegir grupo se baja hasta sus fichas.
 const baja=()=>{if(innerWidth<900&&filtro!='t')$('#zf').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const cab=t=>`<div class="cab"><strong>${t}</strong><button data-x>Cerrar</button></div>`;
-const abre=(d,h,g)=>{g=({dcl:'c',dcu:'f'})[d.id]||g;if(g)d.dataset.g=g;else delete d.dataset.g;d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0};
+const abre=(d,h,g)=>{g=({dcl:'c',dcu:'f',dru:'h'})[d.id]||g;if(g)d.dataset.g=g;else delete d.dataset.g;d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0};
 let actual=0;
 function ficha(id){
   const s=todas().find(x=>x.id==id);if(!s)return;actual=id;
@@ -219,7 +219,7 @@ $('#rej').onclick=e=>{const i=e.target.closest('[data-ir]'),b=e.target.closest('
 $('#filtros').onclick=$('#mas').onclick=e=>{const b=e.target.closest('[data-f]');if(b)filtra(b.dataset.f)};$('#dia').onclick=e=>{const b=e.target.closest('[data-hoy]');if(b)ficha(b.dataset.hoy)};
 $('#bus').oninput=pinta;$('#brep').onclick=menu;$('#bnue').onclick=()=>alta();$('#bide').onclick=identifica;
 $('#rej').oninput=e=>{if(e.target.id=='pega'&&DATOS.conecta(e.target.value))arranca()};
-$('#bexp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,especies:DATOS.todas(),observaciones:DATOS.obs.todas()},null,1)],{type:'application/json'}));a.download='cuaderno-campo-copia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+$('#bexp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,especies:DATOS.todas(),observaciones:DATOS.obs.todas().concat(DATOS.rutas())},null,1)],{type:'application/json'}));a.download='cuaderno-campo-copia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 $('#bimp').onclick=()=>$('#fimp').click();
 $('#fimp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.v!==2||!Array.isArray(j.especies)||!j.especies.every(s=>/^[\w-]{1,60}$/.test(s.id)&&s.n&&G[s.g]))throw 0;
   const n=j.especies.filter(s=>!DATOS.una(s.id));n.forEach(DATOS.pon);const ob=(Array.isArray(j.observaciones)?j.observaciones:[]).filter(o=>/^[\w-]{1,60}$/.test(o.id)&&!DATOS.obs.una(o.id));ob.forEach(DATOS.obs.pon);pinta();portadas();aviso(`Copia cargada: ${n.length} fichas y ${ob.length} observaciones nuevas. Las que ya estaban no se han cambiado.`)}catch{aviso('Ese archivo no es una copia válida del cuaderno.')}e.target.value=''};

@@ -31,6 +31,7 @@ Nació como «Cuaderno de especies» y fue «Cuaderno de campo» hasta el 27/12/
 - `docs/geologia.md`: catálogo, clave guiada y consulta de mapas.
 - `docs/cielo.md`: mapa estelar, datos, sensores y recorridos.
 - `docs/cumbres.md`: horizonte con nombres, relieve, cámara y uso sin cobertura.
+- `docs/rutas.md`: GPX, buscador de senderos, mapas oficiales, altitudes y mapas sin cobertura.
 - `docs/salidas.md`: observaciones, fotos propias, mapa y exportación a QGIS.
 - `docs/pruebas.md`: cómo probar.
 - `docs/decisiones.md`: historial, descartes y pendientes.

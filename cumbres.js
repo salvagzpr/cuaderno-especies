@@ -181,5 +181,7 @@ document.addEventListener('change',e=>{if(on&&e.target.id=='uxy'){const c=CAMPO.
 async function eligeMapa(){const e=$('#ump');if(mapa)return;e.hidden=false;try{const m=await CAMPO.creaMapa(e,pto||[37.4,-5.9],pto?11:7);if(!on||!e.isConnected){m.remove();return}mapa=m;m.on('click',v=>{const q=v.latlng.wrap();$('#dcu').scrollTop=0;situa(q.lat,q.lng)})}catch{e.hidden=true;$('#ui').innerHTML='<p>No se ha podido cargar el mapa. Escriba las coordenadas.</p>'}}
 $('#dcu').addEventListener('close',()=>{on=false;n++;apagaCam();sensor=false;suave=null;if(mapa){mapa.remove();mapa=null}M=H=null;V=[]});
 $('#bcum').onclick=()=>abre();
-return{abre,_:{V:()=>V,H:()=>H,mira:()=>mira,suelo:()=>suelo,astros:()=>astros,giro,campo:c=>{campo=c;pide()}}};
+// Altitud del relieve mundial en una zona, para rutas.js cuando no hay un modelo oficial.
+async function altos(la,lo,r){const m=await mosaico(la,lo,r<30000?12:r<120000?10:8,r,()=>{});if(m.mal>m.total*.3)throw Error('relieve');return(a,b)=>lee(m,mx(b),my(Math.sin(a*R)))}
+return{abre,altos,_:{V:()=>V,H:()=>H,mira:()=>mira,suelo:()=>suelo,astros:()=>astros,giro,campo:c=>{campo=c;pide()}}};
 })();

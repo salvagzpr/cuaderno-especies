@@ -207,5 +207,5 @@ $('#dc').onclose=()=>{N=null;vez++;quitaMapaF()};
 $('#baqui').onclick=()=>aqui();$('#bclave').onclick=clave;$('#bobs').onclick=()=>anota();$('#vf').onclick=()=>vista('f');$('#vs').onclick=()=>vista('s');
 // Estrella con nombre que no está en el catálogo comentado.
 function estrella(id){const n=NOMB[id.slice(2)];if(!n)return;const c=CONS.find(c=>c[0]==n[2]);DATOS.pon({id,g:'c',c:n[0],n:'Estrella. '+(n[1]?n[1]+' ':'')+(c?c[3]:''),nota:'',alta:fechaDe(new Date)});APP.pinta();APP.ficha(id)}
-return{ver,estrella,coord,creaMapa,de:deFicha,fotosDe,lista,catalogo,altaGeo,anota,pinta,geologia,lugares,vista}
+return{ver,estrella,coord,creaMapa,donde,aqui,leaflet:()=>Promise.all([carga(LF+'css'),carga(LF+'js')]),de:deFicha,fotosDe,lista,catalogo,altaGeo,anota,pinta,geologia,lugares,vista}
 })();

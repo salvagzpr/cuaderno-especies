@@ -8,7 +8,9 @@ async function red(q,k){
     if(k=='./'){const h=await r.clone().text(),v=new Set([...h.matchAll(/(?:<script src|stylesheet" href)="([^"]+)"/g)].map(m=>new URL(m[1],self.registration.scope).href));for(const x of await c.keys())if(x.url.startsWith(self.registration.scope)&&/\.(js|css)\?v=/.test(x.url)&&!v.has(x.url))await c.delete(x)}}return r});
   const g=await c.match(k);if(!g)return r;return Promise.race([r.catch(()=>g),new Promise(s=>setTimeout(()=>s(g),5000))]);
 }
-self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!='GET')return;
+// Archivo o enlace que otra aplicación comparte con Natureza: se deja en una caja temporal y rutas.js lo recoge.
+async function comparte(q){try{const d=await q.formData(),c=await caches.open('cuaderno-compartido'),f=d.getAll('archivo').find(x=>x&&x.size);if(f)await c.put('archivo',new Response(f,{headers:{'x-nombre':encodeURIComponent(f.name||'')}}));await c.put('texto',new Response(['titulo','texto','url'].map(k=>d.get(k)||'').join(' ')))}catch{}return Response.redirect('./?compartido',303)}
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method=='POST'&&q.url==new URL('compartir',self.registration.scope).href)return e.respondWith(comparte(q));if(q.method!='GET')return;
   if(q.mode=='navigate'&&q.url.startsWith(self.registration.scope))return e.respondWith(red(q,'./'));
   if(u.origin==location.origin&&q.url.startsWith(self.registration.scope)&&q.cache!='no-store')return e.respondWith(red(q,q.url));
   if(CDN.test(q.url))e.respondWith(caches.open(C).then(async c=>await c.match(q.url)||fetch(q).then(r=>{if(r.ok||r.type=='opaque')c.put(q.url,r.clone());return r})));

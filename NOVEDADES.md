@@ -1,5 +1,12 @@
 # Novedades
 
+## 29/12/2026 · Rutas y mapas
+- Abra un GPX o KML y véalo sobre el mapa topográfico oficial, con curvas de nivel, perfil, desnivel y tiempo estimado.
+- Busque senderos señalizados cerca de un lugar y descargue su GPX.
+- Guarde el mapa de una ruta para usarla sin cobertura: solo ocupa la franja del recorrido.
+- Toque el mapa para saber la altitud y la pendiente, o para ver desde ahí las cumbres y la geología.
+- Comparta un GPX o un enlace de Wikiloc con Natureza desde el móvil.
+
 ## 28/12/2026 · Logo nuevo sin desinstalar
 - El logo del móvil cambia por pasos hasta llegar al nuevo. Durante unos días puede verse una mezcla del antiguo y el nuevo.
 
