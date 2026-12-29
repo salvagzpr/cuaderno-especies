@@ -15,9 +15,31 @@ def tesela(z,X,Y):
     for _,a,b,e,R in MONTES:
         d=np.hypot((LA-a)*111.195,(LO-b)*111.195*np.cos(np.radians(a)));h=np.maximum(h,100+(e-100)*np.clip(1-d/R,0,1))
     v=np.round((h+32768)*256).astype(np.int64);o=io.BytesIO();Image.fromarray(np.dstack([v>>16,(v>>8)&255,v&255]).astype('uint8')).save(o,'PNG');return o.getvalue()
+MD=[];TE=[]
+def tif(a0,a1,b0,b1):
+    import numpy as np,struct
+    e=5/111195;w=max(2,round((b1-b0)/e));h=max(2,round((a1-a0)/e));LO,LA=np.meshgrid(b0+(np.arange(w)+.5)*(b1-b0)/w,a1-(np.arange(h)+.5)*(a1-a0)/h);z=np.full(LO.shape,100.)
+    for _,a,b,c,R in MONTES:
+        d=np.hypot((LA-a)*111.195,(LO-b)*111.195*np.cos(np.radians(a)));z=np.maximum(z,100+(c-100)*np.clip(1-d/R,0,1))
+    D=np.round(z).astype('<i2').tobytes();x=struct.pack('<3d',(b1-b0)/w,(a1-a0)/h,0)+struct.pack('<6d',0,0,0,b0,a1,0);T=[(256,3,1,w),(257,3,1,h),(258,3,1,16),(259,3,1,1),(273,4,1,0),(279,4,1,len(D)),(33550,12,3,0),(33922,12,6,0)];o=8+2+12*len(T)+4
+    V={33550:o,33922:o+24,273:o+72};return b'II*\0'+struct.pack('<I',8)+struct.pack('<H',len(T))+b''.join(struct.pack('<HHI',t,y,n)+(struct.pack('<HH',v,0) if y==3 else struct.pack('<I',V.get(t,v))) for t,y,n,v in T)+struct.pack('<I',0)+x+D
 def ph(i,l='cc-by'): return dict(id=i,license_code=l,url=f'https://inaturalist-open-data.s3.amazonaws.com/photos/{i}/square.jpg',attribution='(c) Autor, some rights reserved (CC BY)')
 def h(r):
     u=urlparse(r.request.url)
+    if 'wcs-inspire' in u.path:
+        q=parse_qs(u.query);(a0,a1),(b0,b1)=[[float(v) for v in s[s.index('(')+1:-1].split(',')] for s in q['subset']];MD.append(q['coverageid'][0])
+        if a0>43.9: return r.fulfill(status=400,body='fuera',headers={'access-control-allow-origin':'*'})
+        return r.fulfill(content_type='image/tiff',body=tif(a0,a1,b0,b1),headers={'access-control-allow-origin':'*'})
+    if 'altimetrie' in u.path:
+        n=len(parse_qs(u.query)['lon'][0].split('|'));return r.fulfill(json=dict(elevations=[300+k for k in range(n)]),headers={'access-control-allow-origin':'*'})
+    if 'nominatim' in u.netloc: return r.fulfill(json=[dict(lat='37.93',lon='-5.76',display_name='Cazalla, Sevilla, España')],headers={'access-control-allow-origin':'*'})
+    if 'geopf.fr' in u.netloc or 'ign.es' in u.netloc and 'mapa-raster' in u.path: TE.append(r.request.url);return r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e4ecd8" stroke="#99a"/></svg>',headers={'access-control-allow-origin':'*'})
+    if 'overpass' in u.netloc and 'relation' in r.request.post_data:
+        t=dict(name='Sendero <b>del Rey',ref='PR-A 1',network='lwn',distance='9,5')
+        if 'geom' in r.request.post_data:
+            g=lambda *p:[dict(lat=a,lon=b) for a,b in p];w=lambda *p,role='':dict(type='way',role=role,geometry=g(*p))
+            return r.fulfill(json=dict(elements=[dict(id=9,tags=t,members=[w((37.93,-5.76),(37.94,-5.76)),w((37.96,-5.76),(37.95,-5.76)),w((37.94,-5.76),(37.95,-5.76)),w((37.95,-5.7),(37.96,-5.7),role='alternative')])]),headers={'access-control-allow-origin':'*'})
+        return r.fulfill(json=dict(elements=[dict(type='relation',id=9,tags=t),dict(type='relation',id=8,tags=dict(ref='GR 7',network='nwn'))]),headers={'access-control-allow-origin':'*'})
     if 'amazonaws' in u.netloc and 'elevation-tiles' not in u.path:
         assert any(k in u.path for k in ('/medium.','/square.','/large.'))
         n=int(u.path.split('/')[2])%360

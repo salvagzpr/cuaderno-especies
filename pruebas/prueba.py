@@ -1,5 +1,5 @@
 from simulador import *
-from simulador import h,BD,OB,FO,CAE,CV,FALLO,SEM,jwt,ph
+from simulador import MD,TE,h,BD,OB,FO,CAE,CV,FALLO,SEM,jwt,ph
 import datetime
 def CAMPO(pag,L,b):
     n=pag(1100);n.goto(L);n.wait_for_timeout(800)
@@ -64,6 +64,30 @@ def CAMPO(pag,L,b):
     n.click('#bcum');n.wait_for_function("CUMBRES._.V().length==3",timeout=60000);n.evaluate("document.querySelector('#use').click();setTimeout(()=>{for(let i=0;i<60;i++)CUMBRES._.giro({type:'deviceorientationabsolute',absolute:true,alpha:180,beta:90,gamma:0})},50)");n.wait_for_timeout(2100);assert 'arrastre' in n.inner_text('#upo'),(n.inner_text('#upo'),n.evaluate("[isSecureContext,typeof DeviceOrientationEvent,typeof (self.DeviceOrientationEvent||{}).requestPermission]"));B=n.locator('#uc').bounding_box();n.mouse.click(B['x']+B['width']/2,B['y']+B['height']*.62-6.24*B['width']/65);n.wait_for_timeout(200);assert 'Pico Sur' in n.inner_text('#ui'),n.inner_text('#ui')
     n.click('[data-uv]');n.wait_for_timeout(300);n.wait_for_function("CUMBRES._.suelo()>2300&&document.querySelector('#ui').innerText.includes('a la vista')",timeout=60000);assert 'Oculto' in n.evaluate("CUMBRES._.V().map(p=>p.c)")
     n.click('#dcu [data-x]')
+    # Rutas: GPX que sube la Loma Norte (cono de 100 a 600 m, 2 km de radio)
+    pts=[(37.9999+i*.0004,-5.76) for i in range(101)];G='<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1"><wpt lat="38.0199" lon="-5.76"><name>Cima &lt;b&gt;x</name></wpt><trk><name>Loma &lt;img src=x onerror=boom()&gt;</name><trkseg>'+''.join(f'<trkpt lat="{a:.6f}" lon="{b}"><ele>5</ele></trkpt>' for a,b in pts)+'</trkseg></trk></gpx>'
+    n.click('#brut');n.set_input_files('#rar',dict(name='x.gpx',mimeType='application/gpx+xml',buffer=G.encode()));n.wait_for_function("document.querySelector('#rda')?.innerText.includes('Sube')",timeout=30000);n.wait_for_selector('#rma.leaflet-container path',state='attached')
+    r=n.evaluate("(r=>[r.km,r.sube,r.baja,r.max,r.perfil.f,r.seg.flat().length])(SENDAS._.ruta())");assert abs(r[0]-4.448)<.02 and 475<r[1]<=500 and 475<r[2]<=500 and 595<r[3]<=600 and r[4]=='es' and r[5]==2,r
+    assert 'MDT del IGN' in n.inner_text('#rfu') and '<img' in n.inner_text('#dru h2') and MD[-1]=='Elevacion4258_5';n.wait_for_timeout(500);n.screenshot(path='/tmp/ruta.png')
+    n.click('[data-rg]');n.wait_for_timeout(1500);k=[x for x in OB if x.startswith('r-')];assert len(k)==1 and OB[k[0]]['nombre']=='Ruta' and FO[k[0].replace('r-','t-')] and 'Sube' in OB[k[0]]['geo']
+    n.evaluate("document.querySelector('#dru').scrollTop=0");n.wait_for_timeout(200);B=n.locator('#rma').bounding_box();n.mouse.click(B['x']+B['width']/2,B['y']+B['height']/2);n.wait_for_selector('#rpt .uni');t=n.inner_text('#rpt');assert 'm de altitud' in t and 'Pendiente' in t,t
+    h=int(t.split(' m de')[0].replace('.',''));assert 500<h<601,h
+    n.click('[data-rge]');n.wait_for_selector('#rex .ob');assert 'Calizas' in n.inner_text('#rex')
+    with n.expect_download() as d:n.click('[data-rgx]')
+    d.value.save_as('/tmp/r.gpx');import xml.dom.minidom as X;g=X.parse('/tmp/r.gpx');assert len(g.getElementsByTagName('trkpt'))==2 and len(g.getElementsByTagName('ele'))==2
+    n.click('#rgm');n.wait_for_selector('[data-rmb]',timeout=60000);u=n.evaluate("SENDAS._.urls(SENDAS._.ruta()).length");assert n.evaluate("caches.open('cuaderno-mapas').then(c=>c.keys()).then(k=>k.length)")==u and 60<u<400,u
+    k0=len(TE);n.click('#dru [data-ri]');n.wait_for_selector('.ru .si svg');assert '<img' in n.inner_text('.ru strong');n.screenshot(path='/tmp/rutas.png');n.click('[data-rv]');n.wait_for_function("document.querySelector('#rda')?.innerText.includes('Sube')");n.wait_for_timeout(700);assert len(TE)==k0,TE[k0:]
+    n.click('#rsi');n.wait_for_selector('#rse:not([hidden])');assert 'de la ruta' in n.inner_text('#rse');n.click('#rsi');assert n.locator('#rse').is_hidden()
+    n.click('[data-rmb]');n.wait_for_selector('#rgm');assert n.evaluate("caches.open('cuaderno-mapas').then(c=>c.keys()).then(k=>k.length)")==0
+    s=pag(380,True);s.goto(L);s.wait_for_timeout(900);s.click('#vs');s.wait_for_timeout(300);assert 'Loma' not in s.inner_text('#sal');s.click('#brut');s.click('[data-rv]');s.wait_for_function("document.querySelector('#rda')?.innerText.includes('Sube')");assert s.evaluate("document.querySelector('#dru').scrollWidth<=innerWidth");s.wait_for_timeout(500);s.screenshot(path='/tmp/ruta-m.png');s.context.close()
+    n.click('[data-rx]');n.click('[data-rx]');n.wait_for_timeout(1500);assert not [x for x in OB if x.startswith('r-')] and not [x for x in FO if x.startswith('t-')]
+    # Buscador: une tramos desordenados y deja fuera la variante
+    n.fill('#rlu','Cazalla');n.click('[data-rb]');n.wait_for_selector('[data-ro]');assert n.locator('[data-ro]').count()==2 and '<b>del Rey' in n.inner_text('#rli');n.click('[data-ro="1"]') if 'GR 7' not in n.inner_text('[data-ro="1"]') else n.click('[data-ro="0"]')
+    n.wait_for_function("SENDAS._.ruta()?.perfil");r=n.evaluate("SENDAS._.ruta()");assert len(r['seg'])==1 and abs(r['km']-3.336)<.01,r['km']
+    n.click('#dru [data-ri]');n.click('#dru [data-ri]');assert n.locator('[data-rp]').count()==1
+    # Francia y archivo no válido
+    n.evaluate("SENDAS.abre({n:'F',seg:[[[44.246,3.925],[44.256,3.925]]],wp:[]})");n.wait_for_function("SENDAS._.ruta()?.perfil");assert n.evaluate("SENDAS._.ruta().perfil.f")=='fr' and 'IGN francés' in n.inner_text('#rfu')
+    n.click('#dru [data-ri]');n.click('#dru [data-ri]');n.set_input_files('#rar',dict(name='x.txt',mimeType='text/plain',buffer=b'hola'));n.wait_for_timeout(300);assert 'GPX o KML' in n.inner_text('#rdi');n.click('#dru [data-x]')
     # Repaso de cielo y de geología
     for g in ('c','geo'):
         n.click('#brep');n.select_option('#qg',g);n.click('[data-ini]')
@@ -111,6 +135,7 @@ with P() as p:
     m.context.grant_permissions(['clipboard-read','clipboard-write'],origin='https://app.test');m.evaluate('t=>navigator.clipboard.writeText(t)',jwt(86400));m.evaluate("dispatchEvent(new Event('focus'))");m.wait_for_selector('#ff',state='attached')
     m.click('#dn [data-x]');m.click('footer summary:has-text("Copias")');m.click('#bqr');m.click('[data-cop]');m.wait_for_function("document.querySelector('#cm').textContent.startsWith('Copiado')");copia=m.evaluate('navigator.clipboard.readText()')
     otro=pag(380);otro.goto('https://app.test/');otro.fill('#pega',copia);otro.wait_for_selector('.fi');assert otro.locator('.fi').count()==len(BD)
-    CAMPO(pag,L,b)
+    try:CAMPO(pag,L,b)
+    except Exception:print('ERR',ERR);raise
     g.reload();g.wait_for_timeout(500);g.click('footer summary:has-text("Copias")');g.click('#bqr');assert g.locator('#qr svg').count()==1
     assert not ERR,ERR;print('correcto')
