@@ -20,6 +20,7 @@
 - 28/12/2026. Enlace personal con la página ya abierta: solo cambia lo que va tras #, no hay carga y no se recogía. `datos.js` recarga al recibirlo (`hashchange`) y cuando otra ventana se conecta por primera vez (`storage`). Mismo patrón que Wishlist.
 - 29/12/2026. Rutas: Salvador pidió funciones de Wikiloc y sustituir su lector de mapas, que ocupaba mucha memoria. Descartado leer Wikiloc con un programa (lo prohíben sus condiciones). Se usan servicios oficiales en línea y se guarda solo la franja de cada ruta.
 - 29/12/2026. Las rutas se guardan en las pestañas existentes para no volver a publicar el script.
+- 29/12/2026. Corregido: del GPX solo se leía el nombre de los puntos. Las rutas guardadas antes hay que volver a abrirlas desde su archivo.
 
 # Pendientes
 

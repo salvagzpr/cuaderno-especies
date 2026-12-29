@@ -18,6 +18,14 @@
 - Tiempo: 4 km/h, 400 m/h de subida y 600 m/h de bajada; el mayor más la mitad del menor (criterio MIDE para sendas).
 - Pendiente de un punto: plano ajustado a 50 × 50 m. Con cotas enteras, la de celdas contiguas no sería fiable.
 
+## Puntos, notas y fotos
+
+- **Comprobado el 29/12/2026 con archivos reales publicados en GitHub** (GPX de 2025 y anteriores; KML de hacia 2019): el GPX de Wikiloc lleva por punto nombre, nota y altitud, y el enlace a la ruta, pero **ninguna foto**. El KML («Google Earth») sí las enlaza, en miniatura de 75 px. El formato actual del KML no se ha podido comprobar.
+- `lee` recoge de cada punto nombre, `cmt`, `desc`, altitud, enlaces e imágenes citadas; de la ruta, descripción, autoría, fecha y duración. `describe` quita la plantilla de Wikiloc.
+- KMZ y ZIP: se abren con `zip`, y sus fotos se reducen a 1.200 px y se guardan solo en ese dispositivo (caja `cuaderno-rutas-fotos`), no en la hoja.
+- Las fotos enlazadas se piden al verlas y quedan guardadas. Al preparar la ruta solo se descargan las miniaturas que cita el archivo: la versión grande se guarda si se abre antes la foto. No se recorre la web de Wikiloc.
+- El visor (`muestra`) mezcla los puntos del archivo y las observaciones propias a menos de 300 m, por orden de paso.
+
 ## Guardado
 
 - Cada ruta es una fila `r-…` en Observaciones («Ficha» = «Ruta»), y su trazado comprimido, `t-…` en «Fotos». Así no cambia el script. `DATOS.obs.todas` las excluye; se piden con `DATOS.rutas`.
@@ -26,7 +34,8 @@
 
 ## Sin cobertura
 
-- «Guardar mapa» descarga solo una franja de 600 m a cada lado, niveles 12 a 16, en la caja `cuaderno-mapas`. No se guardan ortofotos ni geología.
+- Se hace **antes de salir**, con conexión: «Guardar para usar sin cobertura» guarda la ruta, el mapa, las miniaturas, las fotos de observaciones cercanas y la propia aplicación. Solo entonces indica «Lista para usar sin cobertura».
+- Franja de 600 m, 2 km o 5 km a cada lado, niveles 12 a 16, en la caja `cuaderno-mapas`. No se guardan ortofotos ni geología.
 - Consultar la altitud de un punto suelto necesita conexión; el perfil de la ruta, no.
 - «Seguirme» exige la pantalla encendida: el navegador deja de dar la posición con ella apagada. No graba recorridos.
 
