@@ -98,7 +98,7 @@ const mapas=()=>leer('cuaderno-mapas-rutas',{});
 async function guardaMapa(){
   const r=ruta,c=await caja();if(!c)return di('Este navegador no permite guardar mapas.');if(bajando){bajando=false;return}
   const U=urls(r),N=U.length;bajando=true;navigator.storage?.persist?.().catch(()=>{});let n=0,mal=0,by=0;const cola=[...U];
-  const uno=async()=>{for(let u;bajando&&ruta==r&&(u=cola.pop());){try{let q=await c.match(u);if(!q){q=await pide(u,{},30000);await c.put(u,q.clone())}by+=(await q.blob()).size}catch(e){mal++;if(e.name=='QuotaExceededError')bajando=false}n++;if(ruta==r&&$('#rgm'))$('#rgm').textContent=`Detener (${Math.round(n/N*100)} %)`}};
+  const uno=async()=>{for(let u;bajando&&ruta==r&&(u=cola.pop());){try{let q=await c.match(u);if(!q){q=await pide(u,{},30000);await c.put(u,q.clone())}const b=await q.blob();by+=b.size}catch(e){mal++;if(e.name=='QuotaExceededError')bajando=false}n++;if(ruta==r&&$('#rgm'))$('#rgm').textContent=`Detener (${Math.round(n/N*100)} %)`}};
   await Promise.all(Array.from({length:6},uno));const fin=bajando&&n==N&&mal<N*.03;bajando=false;
   const M=mapas();M[r.id]={by,n:n-mal,ok:fin};grabar('cuaderno-mapas-rutas',M);if(ruta!=r||!on)return;pintaBotones();di(fin?`Mapa guardado: ${num(by/1e6,1)} MB. Ya puede usar esta ruta sin cobertura.`:'El mapa ha quedado incompleto. Vuelva a pulsar para terminar: lo ya guardado no se repite.');
 }
