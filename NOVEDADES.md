@@ -1,5 +1,9 @@
 # Novedades
 
+## 30/12/2026 · Apertura inmediata
+- Se abre al instante con lo guardado en el móvil, también con mala cobertura.
+- Los cambios nuevos se descargan por detrás y se ven en la siguiente apertura.
+
 ## 29/12/2026 · Puntos con notas y fotos, y rutas preparadas en casa
 - Los puntos del archivo se ven en el mapa, numerados, con su nota y sus fotos. También hay una lista por orden de paso.
 - Admite KMZ. Para traer las fotos de Wikiloc, descargue allí el archivo de Google Earth (KML).
